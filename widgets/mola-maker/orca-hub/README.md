@@ -1,22 +1,40 @@
-# Orca Hub (`orca-hub`)
+# Orca Hub
 
-Pixel-art multi-agent command center for Omalauncher featuring 9 animated brand pixel mascots (`Claude`, `Codex`, `Kimi`, `Antigravity`, `OpenCode`, `Cursor`, `Pi`, `MiniMax`, `Grok`), Apache Arrow 26 + DataFusion 55 LayerFS worktrees, live worktree trajectory canvas with embedded interactive terminal, and a 16-shard lock-free Arrow IPC inter-agent message bus.
+A pixel-art multi-agent command center widget for Omalauncher powered by [orca-layerfs](https://github.com/Mola-maker/orca-layerfs) — featuring **original deep-sea ocean-squad pixel mascots** (theme-adaptive, no third-party logos), a closed-loop **Orchestrator & Converge (`SYNC`)** tab, a 16-shard Apache Arrow IPC inter-agent message bus, and a real-time **Worktree Trajectory Graph (`TREE`)**.
 
-## Backend Companion
+## Prerequisites & Install
 
-This widget pairs with [`Mola-maker/orca-layerfs`](https://github.com/Mola-maker/orca-layerfs) (zero FUSE / zero Docker / zero systemd, built for Arch Linux ARM under Android proot).
-
-Install the backend CLI (`orca-hub` + `layerfs-arrow`) in one command (or tap the install button shown on the tile):
+Install the system packages declared in `requires`:
 
 ```bash
-git clone https://github.com/Mola-maker/orca-layerfs.git ~/orca-layerfs
-cd ~/orca-layerfs && ./install.sh
+pacman -S --needed tmux python-pyarrow python-zstandard
 ```
 
-## Features
+Then install the companion `orca-hub` CLI package yourself via `pipx` (recommended) or `pip`:
 
-- **Home Tile**: Animated pixel Orca header, live session rows with animated agent mascots (`RUN` / `ASK!` / `IDLE` / `DONE`), latest Arrow Bus ticker, and quick jump buttons.
-- **`RUN` Tab**: Live multi-line terminal tail, 1-tap `ASK!` `[ALLOW]` / `[DENY]` permission controls, `ATTACH`, `SAVE`, `PUB` (3-way merge), `CARRY` (cross-agent session conversion), `MSG`, `STOP`.
-- **`+ GO` Tab**: Orca BYOS subscription/API-key readiness grid (`SUB OK` / `API KEY` / `NO SUB · LOGIN`), LayerFS workspace picker, frameless multi-line Goal Composer with slash-command bar (`/plan`, `/boost`, `/grill-me`, `/review`, `/test`, `/handoff`, `/revert`, `/publish`) and expandable local `SKILL.md` drawer.
-- **`BUS` Tab**: Live 16-shard Arrow IPC message feed (`3,213 posts/s`, `1.23 ms` p50) with `@recipient` grid and bracketed-paste wakeup.
-- **`TREE` Tab**: Live pixel Worktree Trajectory Graph (fork elbows, commits, pulsing `+NF` dirty indicators), 1-tap `TAIL` / embedded `LIVE` terminal, `APPEND PROMPT`, per-commit `WORK` (non-destructive fork from any commit) & `REVERT`, `LRU CACHE & AGENT GC` card (`GC REAP` / `CLR CACHE`), and archived `SESSION ARCHIVES` 1-tap resume list.
+```bash
+pipx install git+https://github.com/Mola-maker/orca-layerfs.git
+# or:
+pip install --user --break-system-packages git+https://github.com/Mola-maker/orca-layerfs.git
+```
+
+Optional SQL analytics support (`orca-hub sql`):
+
+```bash
+pip install --user --break-system-packages "orca-layerfs[sql] @ git+https://github.com/Mola-maker/orca-layerfs.git"
+```
+
+Verify installation:
+
+```bash
+orca-hub doctor
+```
+
+## Tabs & Controls
+
+- **Home Tile (`6x5`)**: Animated original pixel Orca whale + live session rows with original ocean-squad pixel mascots, or a squad dock when idle, plus a `SYNC` alert bar when an orchestrated team finishes.
+- **`RUN`**: Active tmux sessions, live terminal previews, 1-tap `ASK!` `[ALLOW]` / `[DENY]` permission prompts, `ATTACH`, `SAVE`, `PUB`, `CARRY`, `MSG`, `STOP`.
+- **`SYNC`**: Closed-loop Orchestrator feedback, Conflict Radar summary, clean-gated `CONVERGE` (`--apply`), `SYNC + NEXT` (`--apply --continue`), `BRANCH NEXT` (`--continue`), and per-worktree `RESUME`.
+- **`+ GO`**: `ORCHESTRATOR` / `DISPATCH` / `FAN-OUT` mode switcher, 3×3 ocean-squad agent selector with subscription readiness badges, LayerFS workspace picker, and multi-line `/command` + local `SKILL.md` composer.
+- **`BUS`**: Live Apache Arrow IPC message feed and `@recipient` messaging.
+- **`TREE`**: Real-time Worktree Trajectory Canvas, live `TAIL` / embedded interactive `LIVE` terminal, inline `APPEND PROMPT`, per-commit `WORK` / `REVERT`, bounded LRU cache monitor, and archived session ledger.
