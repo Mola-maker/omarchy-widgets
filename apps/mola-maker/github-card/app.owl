@@ -1,0 +1,351 @@
+app "github card" {
+  meta {
+    owl: 17
+    description: "Pixel-styled GitHub profile card app with live stats, top repositories and username switcher"
+    version: "1.0.0"
+    license: "MIT"
+    category: "dev"
+  }
+  title: "github // ${u == "" ? "card" : u}"
+  icon: """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+    <rect width="256" height="256" rx="56" fill="#111322"/>
+    <g shape-rendering="crispEdges">
+      <rect x="24" y="32" width="8" height="8" fill="#31395c"/>
+      <rect x="216" y="56" width="8" height="8" fill="#31395c"/>
+      <rect x="28" y="208" width="8" height="8" fill="#31395c"/>
+      <rect x="216" y="196" width="8" height="8" fill="#31395c"/>
+      <rect x="52" y="52" width="164" height="168" fill="#090b14"/>
+      <rect x="40" y="36" width="168" height="176" fill="#dce4ff"/>
+      <rect x="48" y="44" width="152" height="160" fill="#252a43"/>
+      <rect x="48" y="44" width="152" height="24" fill="#7aa2f7"/>
+      <rect x="60" y="52" width="8" height="8" fill="#dce4ff"/>
+      <rect x="76" y="52" width="8" height="8" fill="#bb9af7"/>
+      <rect x="180" y="52" width="8" height="8" fill="#9ece6a"/>
+      <rect x="60" y="80" width="76" height="80" fill="#151827"/>
+      <rect x="76" y="88" width="40" height="8" fill="#39425f"/>
+      <rect x="68" y="96" width="56" height="16" fill="#39425f"/>
+      <rect x="76" y="104" width="40" height="32" fill="#f2c6a0"/>
+      <rect x="68" y="104" width="8" height="24" fill="#39425f"/>
+      <rect x="116" y="104" width="8" height="24" fill="#39425f"/>
+      <rect x="80" y="112" width="8" height="8" fill="#252a43"/>
+      <rect x="104" y="112" width="8" height="8" fill="#252a43"/>
+      <rect x="92" y="128" width="16" height="4" fill="#c77d68"/>
+      <rect x="68" y="140" width="56" height="12" fill="#bb9af7"/>
+      <rect x="60" y="148" width="76" height="12" fill="#8d6bc7"/>
+      <rect x="148" y="88" width="36" height="8" fill="#9ece6a"/>
+      <rect x="148" y="104" width="28" height="8" fill="#7aa2f7"/>
+      <rect x="148" y="120" width="40" height="8" fill="#59617f"/>
+      <rect x="60" y="176" width="16" height="8" fill="#7aa2f7"/>
+      <rect x="84" y="176" width="64" height="8" fill="#59617f"/>
+      <rect x="156" y="176" width="28" height="8" fill="#bb9af7"/>
+    </g>
+  </svg>"""
+
+  let pixel = "https://raw.githubusercontent.com/google/fonts/main/ofl/silkscreen/Silkscreen-Regular.ttf"
+  let pixelBold = "https://raw.githubusercontent.com/google/fonts/main/ofl/silkscreen/Silkscreen-Bold.ttf"
+
+  state user = "Mola-maker" persist
+  state draft = ""
+  let mu = match(trim(user), "([A-Za-z0-9-]+)")
+  let u = mu == null ? "" : mu[0]
+  let nextUser = trim(draft)
+
+  source now = clock every 1m
+  source profile = http(u == "" ? null : "https://api.github.com/users/${enc(u)}", {Accept: "application/vnd.github+json"}) every 15m timeout 15s json status
+  source repos = http(u == "" ? null : "https://api.github.com/users/${enc(u)}/repos?sort=updated&per_page=100", {Accept: "application/vnd.github+json"}) every 15m timeout 20s json status
+
+  on user { draft = ""; refresh() }
+
+  let p = profile.out ?? {}
+  let repoList = repos.out ?? []
+  let topRepos = repoList.filter(r => !r.fork).sortBy(r => -r.stargazers_count).take(6)
+  let totalStars = repos == null ? null : sum(repoList, r => r.stargazers_count)
+  let statusText = profile == null ? "SYNC" : profile.ok ? "LIVE" : "ERR"
+  let statusColor = profile == null ? yellow : profile.ok ? green : red
+  let bioText = profile == null ? "Loading profile…" : !profile.ok ? "Pull to retry or switch username." : (p.bio != null && trim(p.bio) != "" ? trim(p.bio) : (p.company ?? p.location ?? "No bio yet."))
+  let reposVal = p.public_repos == null ? null : p.public_repos >= 1000000 ? "${fixed(p.public_repos / 1000000, 1)}M" : p.public_repos >= 10000 ? "${fixed(p.public_repos / 1000, 1)}k" : fmtNum(p.public_repos)
+  let followersVal = p.followers == null ? null : p.followers >= 1000000 ? "${fixed(p.followers / 1000000, 1)}M" : p.followers >= 10000 ? "${fixed(p.followers / 1000, 1)}k" : fmtNum(p.followers)
+  let starsVal = totalStars == null ? null : totalStars >= 1000000 ? "${fixed(totalStars / 1000000, 1)}M" : totalStars >= 10000 ? "${fixed(totalStars / 1000, 1)}k" : fmtNum(totalStars)
+
+  component Stat(label, value, tint = accent) {
+    Box {
+      padding: [10, 6]
+      background: alpha(surface, 0.92)
+      border: 1
+      borderColor: alpha(tint, 0.55)
+      radius: 0
+      Column {
+        gap: 5
+        Text { text: value; font: pixelBold; fontSize: 22; color: tint; align: center; maxLines: 1 }
+        Text { text: label; font: pixel; fontSize: 9; color: muted; align: center; maxLines: 1 }
+      }
+    }
+  }
+
+  component SectionHeading(label, detail) {
+    Row {
+      align: center
+      Text { text: label; font: pixelBold; fontSize: 15; color: foreground; weight: 1 }
+      Text { text: detail; font: pixel; fontSize: 9; color: accent }
+    }
+  }
+
+  component RepoCard(repo) {
+    Box {
+      fill: width
+      padding: 12
+      background: alpha(surface, 0.94)
+      border: 1
+      borderColor: alpha(border, 0.9)
+      radius: 0
+      onTap: url("https://github.com/${enc(p.login ?? u)}/${enc(repo.name)}")
+      Column {
+        gap: 8
+        Row {
+          align: center
+          Text { text: repo.name; font: pixelBold; fontSize: 13; color: bright_blue; weight: 1; maxLines: 1 }
+          Text { text: ">"; font: pixelBold; fontSize: 16; color: accent }
+        }
+        Text { text: repo.description ?? "No description yet."; font: mono; fontSize: 12; color: repo.description == null ? muted : foreground; maxLines: 2 }
+        Row {
+          gap: 12
+          align: center
+          Canvas {
+            size: 8
+            rect(0, 0, 8, 8, fill: hsl(hash(repo.language ?? "plain") * 360, 0.7, 0.62))
+          }
+          Text { text: repo.language ?? "plain"; font: mono; fontSize: 11; color: muted }
+          Spacer { weight: 1 }
+          Text { text: "* ${fmtNum(repo.stargazers_count)}"; font: pixel; fontSize: 10; color: yellow }
+          Text { text: "Y ${fmtNum(repo.forks_count)}"; font: pixel; fontSize: 10; color: muted }
+        }
+      }
+    }
+  }
+
+  Box {
+    fill: true
+    background: background
+
+    Canvas {
+      fill: true
+      for x in range(0, screenWidth ?? 400, 24) {
+        line(x, 0, x, screenHeight ?? 800, stroke: alpha(blue, 0.045), width: 1)
+      }
+      for y in range(0, screenHeight ?? 800, 24) {
+        line(0, y, screenWidth ?? 400, y, stroke: alpha(blue, 0.045), width: 1)
+      }
+      for i in range(22) {
+        rect(hash(i, 1) * (screenWidth ?? 400), hash(i, 2) * (screenHeight ?? 800), 3, 3, fill: alpha(i % 2 == 0 ? accent : purple, 0.22))
+      }
+    }
+
+    Column {
+      fill: width
+      weight: 1
+      scroll: true
+      onPull: refresh()
+      gap: 14
+      padding: [16, 14, 24, 14]
+
+      Row {
+        gap: 6
+        align: center
+        Text { text: "PLAYER CARD // @${p.login ?? u}"; font: pixelBold; fontSize: 12; color: accent; weight: 1; maxLines: 1 }
+        Text { text: statusText; font: pixel; fontSize: 10; color: statusColor }
+        Canvas {
+          width: 8
+          height: 8
+          rect(0, 0, 8, 8, fill: statusColor)
+        }
+      }
+
+      Box {
+        fill: width
+        background: alpha(surface, 0.96)
+        border: 2
+        borderColor: alpha(accent, 0.7)
+        radius: 0
+        Column {
+          gap: 0
+          Canvas {
+            fill: width
+            height: 6
+            rect(0, 0, 42, 6, fill: accent)
+            rect(48, 0, 18, 6, fill: purple)
+            rect(72, 0, 6, 6, fill: green)
+          }
+          Column {
+            gap: 12
+            padding: 16
+            Row {
+              gap: 14
+              align: center
+              Box {
+                size: 96
+                padding: 4
+                background: accent
+                radius: 0
+                if p.id != null {
+                  Image {
+                    src: "https://avatars.githubusercontent.com/u/${int(p.id)}?v=4"
+                    size: 88
+                    fit: cover
+                    label: "GitHub avatar"
+                  }
+                } else {
+                  Box {
+                    size: 88
+                    background: surface
+                    Text { text: "GH"; font: pixelBold; fontSize: 22; color: accent; align: center }
+                  }
+                }
+              }
+              Column {
+                weight: 1
+                gap: 5
+                Text { text: upper(p.name ?? (u == "" ? "github" : u)); font: pixelBold; fontSize: 25; color: foreground; maxLines: 1 }
+                Text { text: "@${p.login ?? u}"; font: mono; fontSize: 13; color: accent; maxLines: 1 }
+                if p.hireable == true {
+                  Text { text: "[ OPEN TO WORK ]"; font: pixel; fontSize: 9; color: green; maxLines: 1 }
+                }
+              }
+            }
+            Text { text: bioText; font: mono; fontSize: 12; color: p.bio == null ? muted : foreground; maxLines: 5 }
+            Flow {
+              gap: 8
+              if p.company != null && trim(p.company) != "" {
+                Box {
+                  padding: [6, 8]
+                  background: alpha(purple, 0.14)
+                  border: 1
+                  borderColor: alpha(purple, 0.5)
+                  radius: 0
+                  Text { text: p.company; font: mono; fontSize: 10; color: bright_magenta; maxLines: 1 }
+                }
+              }
+              if p.location != null && trim(p.location) != "" {
+                Box {
+                  padding: [6, 8]
+                  background: alpha(green, 0.12)
+                  border: 1
+                  borderColor: alpha(green, 0.45)
+                  radius: 0
+                  Text { text: p.location; font: mono; fontSize: 10; color: green; maxLines: 1 }
+                }
+              }
+              if p.created_at != null {
+                Box {
+                  padding: [6, 8]
+                  background: alpha(blue, 0.12)
+                  border: 1
+                  borderColor: alpha(blue, 0.45)
+                  radius: 0
+                  Text { text: "SINCE ${fmtTime(parseTime(p.created_at), "yyyy")}"; font: pixel; fontSize: 9; color: bright_blue }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      Box {
+        fill: width
+        padding: 10
+        background: alpha(surface, 0.9)
+        border: 1
+        borderColor: alpha(border, 0.9)
+        radius: 0
+        Column {
+          gap: 8
+          Text { text: "SWITCH GITHUB USER"; font: pixelBold; fontSize: 10; color: muted }
+          Row {
+            gap: 8
+            align: center
+            Input {
+              text: user
+              placeholder: "github username"
+              onChange: draft = value
+              onSubmit: { user = trim(value) == "" ? user : trim(value); refresh() }
+              weight: 1
+            }
+            Button {
+              text: "load"
+              color: accent
+              onTap: { user = nextUser == "" ? user : nextUser; refresh() }
+            }
+          }
+        }
+      }
+
+      Row {
+        gap: 8
+        Stat { label: "REPOS"; value: reposVal; tint: bright_blue; weight: 1 }
+        Stat { label: "FOLLOWERS"; value: followersVal; tint: bright_magenta; weight: 1 }
+        Stat { label: "STARS"; value: starsVal; tint: yellow; weight: 1 }
+      }
+
+      Row {
+        gap: 8
+        Box {
+          weight: 1
+          padding: [9, 10]
+          background: alpha(surface, 0.85)
+          border: 1
+          borderColor: border
+          radius: 0
+          Text { text: "FOLLOWING  ${fmtNum(p.following)}"; font: pixel; fontSize: 10; color: muted; align: center }
+        }
+        Box {
+          weight: 1
+          padding: [9, 10]
+          background: alpha(surface, 0.85)
+          border: 1
+          borderColor: border
+          radius: 0
+          Text { text: "UPDATED  ${fmtAgo(parseTime(p.updated_at), now)}"; font: pixel; fontSize: 10; color: muted; align: center }
+        }
+      }
+
+      if profile != null && !profile.ok {
+        Box {
+          fill: width
+          padding: 12
+          background: alpha(red, 0.12)
+          border: 1
+          borderColor: red
+          radius: 0
+          Text { text: profile.code == 404 ? "USER NOT FOUND // CHECK USERNAME" : "CONNECTION LOST // PULL TO RETRY"; font: pixel; fontSize: 10; color: red }
+        }
+      }
+
+      SectionHeading { label: "TOP REPOSITORIES"; detail: "${len(topRepos)} / ${len(repoList)}" }
+
+      if repos == null {
+        Text { text: "LOADING REPOSITORY DATA…"; font: pixel; fontSize: 11; color: muted }
+      } else if !repos.ok {
+        Text { text: "REPOSITORIES OFFLINE // PULL TO RETRY"; font: pixel; fontSize: 10; color: red }
+      } else if len(topRepos) == 0 {
+        Text { text: "NO PUBLIC REPOSITORIES FOUND"; font: pixel; fontSize: 10; color: muted }
+      } else {
+        for repo in topRepos key repo.id {
+          RepoCard { repo: repo }
+        }
+      }
+
+      Box {
+        fill: width
+        padding: 14
+        background: accent
+        border: 2
+        borderColor: bright_foreground
+        radius: 0
+        onTap: url("https://github.com/${enc(p.login ?? u)}")
+        Text { text: "[ OPEN GITHUB PROFILE ]"; font: pixelBold; fontSize: 12; color: background; align: center }
+      }
+
+      Text { text: "PUBLIC DATA / GITHUB API / 15 MIN REFRESH"; font: pixel; fontSize: 8; color: muted; align: center }
+      Spacer { height: screenInset }
+    }
+  }
+}
