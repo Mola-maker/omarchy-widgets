@@ -59,8 +59,8 @@ panel "fan" {
     .sortBy(t => abs(t.a - 45) + abs(t.r - radii[0]) * 0.3)
   let per = len(slots)
 
-  // Each app with its first letter; digits and signs go under #.
-  let tagged = d.apps.map(a => [upper(sub(trim(a.name), 0, 1))].map(c => {a: a, l: match(c, '\p{L}') == null ? "#" : c})[0]).sortBy(t => lower(t.a.name))
+  // Each app with its first letter; digits, signs and CJK scripts go under #.
+  let tagged = d.apps.map(a => [upper(sub(trim(a.name), 0, 1))].map(c => {a: a, l: match(c, '\p{L}') == null || match(c, '[\p{IsHan}\p{IsHiragana}\p{IsKatakana}\p{IsHangul}]') != null ? "#" : c})[0]).sortBy(t => lower(t.a.name))
   let groups = groupBy(tagged, t => t.l)
   let ring = ["★"] + keys(groups).sortBy(l => l == "#" ? "~" : l)
   let most = d.apps.sortBy(a => lower(a.name)).sortBy(a => (a.dot ? -0.5 : 0) - (a.score ?? 0)).take(per)
