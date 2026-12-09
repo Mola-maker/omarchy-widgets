@@ -1,12 +1,14 @@
 widget "github contributions" {
   size: 6x4
   minSize: 6x3
+  lock: snakeMode && snakeAlive
+  fps: snakeMode && snakeAlive ? 20 : 1
   meta {
-    description: "A GitHub contribution grid for the year to date or the last months, with commits, pull requests, issues, streaks and profile stats; tap for more"
-    version: "1.1.1"
+    description: "A GitHub contribution grid for the year to date or the last months, with commits, pull requests, issues, streaks, profile stats, and a playable Snake Contribution mode; tap for more"
+    version: "1.2.0"
     license: "MIT"
     category: "dev"
-    owl: 6
+    owl: 22
   }
 
   requires { pacman: ["curl", "jq", "gawk"] }
@@ -139,8 +141,22 @@ fi
 """) every 30m json status timeout 60s
   // Switching the user or the window (typed on the screen or set by a script) fetches
   // right away. A new user clears what was typed, so fetch never commits stale text.
-  on user { draft = ""; refresh() }
-  on span { refresh() }
+  on user { draft = ""; snakeMode = false; snakeAlive = false; refresh() }
+  on span { snakeMode = false; snakeAlive = false; refresh() }
+
+  // Snake Contribution game state
+  state snakeMode = false
+  state snakeAlive = false
+  state snakeWon = false
+  state snake = []
+  state snakeDir = "R"
+  state nextDir = "R"
+  state snakeAcc = 0
+  state eaten = {}
+  state eatenCount = 0
+  state snakeScore = 0
+  state bestSnake = 0 persist
+  state snakeSpeed = 1 persist
 
   let d = g.out ?? {}
   let days = d.days ?? []
@@ -167,6 +183,51 @@ fi
   // labels. nw is how many week columns the window needs; 53 is a full year.
   let nw = max(d.weeks ?? 53, 1)
   let gridSlack = 26
+  let dayAt = groupBy(days, c => "${c.w},${c.r}")
+  let activeTotal = count(days, c => c.n > 0)
+
+  every frame {
+    if snakeMode && snakeAlive {
+      let step = snakeSpeed == 1 ? 0.20 : snakeSpeed == 2 ? 0.13 : 0.085
+      snakeAcc = snakeAcc + dt
+      if snakeAcc >= step {
+        snakeAcc = snakeAcc - step
+        let dir = nextDir
+        snakeDir = dir
+        let head = snake[0]
+        let nwPos = {
+          w: head.w + (dir == "R" ? 1 : dir == "L" ? -1 : 0),
+          r: head.r + (dir == "D" ? 1 : dir == "U" ? -1 : 0)
+        }
+        let outOfBounds = nwPos.w < 0 || nwPos.w >= nw || nwPos.r < 0 || nwPos.r >= 7
+        let key = "${nwPos.w},${nwPos.r}"
+        let cell = dayAt[key][0]
+        let canEat = cell != null && cell.n > 0 && !(eaten[key] ?? false)
+        let bodyToCheck = canEat ? snake : snake.take(len(snake) - 1)
+        let hitSelf = any(bodyToCheck, s => s.w == nwPos.w && s.r == nwPos.r)
+        if outOfBounds || hitSelf {
+          snakeAlive = false
+          haptic()
+        } else {
+          if canEat {
+            eaten = set(eaten, key, true)
+            eatenCount = eatenCount + 1
+            let pts = snakeScore + cell.n
+            snakeScore = pts
+            if pts > bestSnake { bestSnake = pts }
+            snake = [nwPos] + snake
+            if eatenCount >= activeTotal && activeTotal > 0 {
+              snakeWon = true
+              snakeAlive = false
+              haptic()
+            }
+          } else {
+            snake = [nwPos] + snake.take(len(snake) - 1)
+          }
+        }
+      }
+    }
+  }
 
   onTap: screen()
 
@@ -211,6 +272,7 @@ fi
   // One square per day of the window, today ringed, months labelled on their first
   // day (and on the window's first day, when it starts mid-month). With bands: 2 the
   // weeks wrap into two stacked halves, each with its own month labels.
+  // In snakeMode, eaten cells turn empty and the snake + game-over overlay draw on top.
   component Cal(days, today, weeks, from, bands = 1) {
     Canvas {
       fill: true
@@ -226,7 +288,8 @@ fi
       let bandH = head + 7 * pitch + bandGap
       let y0 = bands == 1 ? max((height - 7 * pitch) / 2, head) : max((height - bands * bandH + bandGap) / 2, 0) + head
       for c in days {
-        let lvl = c.n == 0 ? 0 : c.n < 4 ? 1 : c.n < 7 ? 2 : c.n < 11 ? 3 : 4
+        let isEaten = snakeMode && (eaten["${c.w},${c.r}"] ?? false)
+        let lvl = isEaten ? 0 : (c.n == 0 ? 0 : c.n < 4 ? 1 : c.n < 7 ? 2 : c.n < 11 ? 3 : 4)
         let band = floor(c.w / hw)
         let x = x0 + (c.w - band * hw) * pitch
         let by = y0 + band * bandH
@@ -235,8 +298,176 @@ fi
           text(months[c.mo - 1], x + cs / 2, by - 9, size: 8, align: center, color: muted)
         }
         rect(x, y, cs, cs, radius: min(1.5, cs / 2), fill: ramp[lvl])
-        if c.d == today {
+        if c.d == today && !snakeMode {
           rect(x - 1, y - 1, cs + 2, cs + 2, radius: 2.5, stroke: foreground, width: 1)
+        }
+      }
+      if snakeMode {
+        let sn = len(snake)
+        for seg, idx in snake {
+          let band = floor(seg.w / hw)
+          let sx = x0 + (seg.w - band * hw) * pitch
+          let sby = y0 + band * bandH
+          let sy = sby + seg.r * pitch
+          if idx == 0 {
+            let headCol = snakeAlive ? yellow : red
+            rect(sx - 0.5, sy - 0.5, cs + 1, cs + 1, radius: min(2.5, cs / 2), fill: headCol)
+            if cs >= 5 {
+              let er = max(1, cs * 0.14)
+              let e1x = snakeDir == "R" ? sx + cs * 0.68 : snakeDir == "L" ? sx + cs * 0.32 : sx + cs * 0.32
+              let e1y = snakeDir == "D" ? sy + cs * 0.68 : snakeDir == "U" ? sy + cs * 0.32 : sy + cs * 0.32
+              let e2x = snakeDir == "R" ? sx + cs * 0.68 : snakeDir == "L" ? sx + cs * 0.32 : sx + cs * 0.68
+              let e2y = snakeDir == "D" ? sy + cs * 0.68 : snakeDir == "U" ? sy + cs * 0.32 : sy + cs * 0.68
+              circle(e1x, e1y, er, fill: background)
+              circle(e2x, e2y, er, fill: background)
+            }
+          } else {
+            let bodyCol = mix(accent, cyan, idx / max(sn, 1))
+            rect(sx, sy, cs, cs, radius: min(2.0, cs / 2), fill: bodyCol)
+          }
+        }
+        if !snakeAlive {
+          rect(0, 0, width, height, radius: 6, fill: alpha(background, 0.76))
+          let msg = snakeWon ? "cleared! ${snakeScore} commits" : "game over · ${snakeScore} commits"
+          let sub = "best ${bestSnake} · tap to restart"
+          text(msg, width / 2, height / 2 - 7, size: 13, bold: true, align: center, color: snakeWon ? green : foreground)
+          text(sub, width / 2, height / 2 + 11, size: 10, align: center, color: muted)
+        }
+      }
+    }
+  }
+
+  component SnakeCal(days, today, weeks, from, bands = 1) {
+    if snakeAlive {
+      Box {
+        fill: true
+        onTouch: {
+          if len(touches) > 0 {
+            let t = touches[0]
+            let dx = t.x - t.startX
+            let dy = t.y - t.startY
+            if abs(dx) > 12 || abs(dy) > 12 {
+              if abs(dx) > abs(dy) {
+                if dx > 0 && snakeDir != "L" { nextDir = "R" }
+                else if dx < 0 && snakeDir != "R" { nextDir = "L" }
+              } else {
+                if dy > 0 && snakeDir != "U" { nextDir = "D" }
+                else if dy < 0 && snakeDir != "D" { nextDir = "U" }
+              }
+            }
+          }
+        }
+        Cal { days: days; today: today; weeks: weeks; from: from; bands: bands }
+      }
+    } else {
+      Box {
+        fill: true
+        onTap: {
+          snake = nw >= 4 ? [{w: 2, r: 3}, {w: 1, r: 3}, {w: 0, r: 3}] : [{w: 0, r: 3}]
+          snakeDir = "R"
+          nextDir = "R"
+          snakeAcc = 0
+          eaten = {}
+          eatenCount = 0
+          snakeScore = 0
+          snakeWon = false
+          snakeAlive = true
+        }
+        Cal { days: days; today: today; weeks: weeks; from: from; bands: bands }
+      }
+    }
+  }
+
+  component SnakeBar() {
+    Row {
+      gap: 6
+      align: center
+      fill: width
+      Text { text: "${snakeScore} pts · ${eatenCount}/${activeTotal}"; style: small; color: accent; weight: 1; maxLines: 1 }
+      Text { text: "best ${bestSnake}"; style: label; color: muted; maxLines: 1 }
+      Box {
+        width: 32
+        padding: [4, 2]
+        radius: 4
+        background: surface
+        onTap: snakeSpeed = snakeSpeed >= 3 ? 1 : snakeSpeed + 1
+        Text { text: "${snakeSpeed}x"; style: label; color: foreground; align: center }
+      }
+      Box {
+        width: 58
+        padding: [4, 2]
+        radius: 4
+        background: surface
+        onTap: {
+          snake = nw >= 4 ? [{w: 2, r: 3}, {w: 1, r: 3}, {w: 0, r: 3}] : [{w: 0, r: 3}]
+          snakeDir = "R"
+          nextDir = "R"
+          snakeAcc = 0
+          eaten = {}
+          eatenCount = 0
+          snakeScore = 0
+          snakeWon = false
+          snakeAlive = true
+        }
+        Text { text: "restart"; style: label; color: green; align: center }
+      }
+      Box {
+        width: 42
+        padding: [4, 2]
+        radius: 4
+        background: surface
+        onTap: { snakeMode = false; snakeAlive = false }
+        Text { text: "grid"; style: label; color: muted; align: center }
+      }
+    }
+  }
+
+  component SnakePad() {
+    Column {
+      gap: 8
+      fill: width
+      Row {
+        gap: 8
+        align: center
+        fill: width
+        Text { text: "${snakeScore} commits · ${eatenCount}/${activeTotal} days"; style: small; color: accent; weight: 1; maxLines: 1 }
+        Text { text: "best ${bestSnake}"; style: small; color: muted; maxLines: 1 }
+      }
+      Row {
+        gap: 6
+        fill: width
+        Button { text: "speed ${snakeSpeed}x"; color: foreground; onTap: snakeSpeed = snakeSpeed >= 3 ? 1 : snakeSpeed + 1; weight: 1 }
+        Button {
+          text: snakeAlive ? "restart" : "play again"
+          color: green
+          weight: 1
+          onTap: {
+            snake = nw >= 4 ? [{w: 2, r: 3}, {w: 1, r: 3}, {w: 0, r: 3}] : [{w: 0, r: 3}]
+            snakeDir = "R"
+            nextDir = "R"
+            snakeAcc = 0
+            eaten = {}
+            eatenCount = 0
+            snakeScore = 0
+            snakeWon = false
+            snakeAlive = true
+          }
+        }
+        Button { text: "exit snake"; color: muted; onTap: { snakeMode = false; snakeAlive = false }; weight: 1 }
+      }
+      Column {
+        gap: 6
+        align: center
+        fill: width
+        Row {
+          gap: 6
+          Button { text: "▲"; color: snakeDir == "U" ? accent : foreground; width: 72; onTap: { if snakeAlive && snakeDir != "D" { nextDir = "U" } } }
+        }
+        Row {
+          gap: 6
+          Button { text: "◀"; color: snakeDir == "L" ? accent : foreground; width: 72; onTap: { if snakeAlive && snakeDir != "R" { nextDir = "L" } } }
+          Button { text: "▼"; color: snakeDir == "D" ? accent : foreground; width: 72; onTap: { if snakeAlive && snakeDir != "U" { nextDir = "D" } } }
+          Button { text: "▶"; color: snakeDir == "R" ? accent : foreground; width: 72; onTap: { if snakeAlive && snakeDir != "L" { nextDir = "R" } } }
         }
       }
     }
@@ -247,37 +478,86 @@ fi
     Row {
       gap: 6
       align: center
-      Text { text: "contribs"; style: label; color: accent; width: 58 }
+      Text { text: snakeMode ? "snake" : "contribs"; style: label; color: accent; width: 58 }
       Text { text: "@${d.user ?? u}"; style: label; color: muted; weight: 1; maxLines: 1 }
-      Text { text: "${spanLabel}${streak}"; style: label; color: muted; width: 84; align: end; maxLines: 1 }
+      if ok {
+        Box {
+          width: 48
+          padding: [4, 2]
+          radius: 4
+          background: snakeMode ? accent : surface
+          onTap: {
+            if snakeMode {
+              snakeMode = false
+              snakeAlive = false
+            } else {
+              snakeMode = true
+              snake = nw >= 4 ? [{w: 2, r: 3}, {w: 1, r: 3}, {w: 0, r: 3}] : [{w: 0, r: 3}]
+              snakeDir = "R"
+              nextDir = "R"
+              snakeAcc = 0
+              eaten = {}
+              eatenCount = 0
+              snakeScore = 0
+              snakeWon = false
+              snakeAlive = true
+            }
+          }
+          Text { text: snakeMode ? "grid" : "snake"; style: label; color: snakeMode ? background : green; align: center }
+        }
+      }
+      Text { text: "${spanLabel}${streak}"; style: label; color: muted; width: 76; align: end; maxLines: 1 }
     }
     if ok {
       // The grid is the widget: it takes the room that is left over.
       if tall {
         // Two half-years stacked, taking all the height between header and counts.
-        Cal { days: days; today: today; weeks: nw; from: d.from; bands: 2; fill: width; weight: 1 }
+        if snakeMode {
+          SnakeCal { days: days; today: today; weeks: nw; from: d.from; bands: 2; fill: width; weight: 1 }
+        } else {
+          Cal { days: days; today: today; weeks: nw; from: d.from; bands: 2; fill: width; weight: 1 }
+        }
       } else if roomy {
         Spacer { weight: 1 }
         // Square cells that fit: the tile width minus its padding, 7 rows and the
         // month labels, at most what is left after header, counts and legend (110).
-        Cal {
-          days: days
-          today: today
-          weeks: nw
-          from: d.from
-          fill: width
-          height: clamp((tw - 24) / nw * 7 + gridSlack, 30, th - 110)
+        if snakeMode {
+          SnakeCal {
+            days: days
+            today: today
+            weeks: nw
+            from: d.from
+            fill: width
+            height: clamp((tw - 24) / nw * 7 + gridSlack, 30, th - 110)
+          }
+        } else {
+          Cal {
+            days: days
+            today: today
+            weeks: nw
+            from: d.from
+            fill: width
+            height: clamp((tw - 24) / nw * 7 + gridSlack, 30, th - 110)
+          }
         }
         Spacer { weight: 1 }
       } else {
         if th >= 90 {
           // A shrunken tile keeps the header, the grid and one line of numbers (70).
-          Cal { days: days; today: today; weeks: nw; from: d.from; fill: width; height: clamp(th - 70, 16, 120) }
+          if snakeMode {
+            SnakeCal { days: days; today: today; weeks: nw; from: d.from; fill: width; height: clamp(th - 70, 16, 120) }
+          } else {
+            Cal { days: days; today: today; weeks: nw; from: d.from; fill: width; height: clamp(th - 70, 16, 120) }
+          }
         }
       }
-      Counts { commits: d.commits; prs: d.prs; issues: d.issues; total: d.total }
-      if roomy {
-        Legend { total: d.total }
+      if snakeMode {
+        SnakeBar {}
+      } else {
+        Counts { commits: d.commits; prs: d.prs; issues: d.issues; total: d.total }
+        if roomy {
+          Legend { total: d.total }
+        }
       }
     } else {
       Spacer { weight: 1 }
@@ -306,6 +586,29 @@ fi
           Text { text: "@${d.user ?? u}"; style: title; maxLines: 1 }
           Text { text: (d.name ?? "") == "" ? "github profile" : d.name; style: small; color: muted; maxLines: 1 }
         }
+        if ok {
+          Button {
+            text: snakeMode ? "grid" : "snake"
+            color: snakeMode ? green : foreground
+            onTap: {
+              if snakeMode {
+                snakeMode = false
+                snakeAlive = false
+              } else {
+                snakeMode = true
+                snake = nw >= 4 ? [{w: 2, r: 3}, {w: 1, r: 3}, {w: 0, r: 3}] : [{w: 0, r: 3}]
+                snakeDir = "R"
+                nextDir = "R"
+                snakeAcc = 0
+                eaten = {}
+                eatenCount = 0
+                snakeScore = 0
+                snakeWon = false
+                snakeAlive = true
+              }
+            }
+          }
+        }
         Button { text: "open ↗"; color: accent; onTap: url("https://github.com/${d.user ?? u}") }
       }
       // How much the grid and the numbers cover.
@@ -316,19 +619,31 @@ fi
         Button { text: "12m"; color: span == 12 ? accent : muted; onTap: span = 12; weight: 1 }
       }
       if ok {
-        Cal {
-          days: days
-          today: today
-          weeks: nw
-          from: d.from
-          fill: width
-          height: clamp((screenWidth ?? 380) / nw * 7 + gridSlack, 76, 320)
-        }
-        Legend { total: d.total }
-        Text {
-          text: "the calendar is what github counts for you, showing ${spanWhat}"
-          style: label
-          color: muted
+        if snakeMode {
+          SnakeCal {
+            days: days
+            today: today
+            weeks: nw
+            from: d.from
+            fill: width
+            height: clamp((screenWidth ?? 380) / nw * 7 + gridSlack, 76, 320)
+          }
+          SnakePad {}
+        } else {
+          Cal {
+            days: days
+            today: today
+            weeks: nw
+            from: d.from
+            fill: width
+            height: clamp((screenWidth ?? 380) / nw * 7 + gridSlack, 76, 320)
+          }
+          Legend { total: d.total }
+          Text {
+            text: "the calendar is what github counts for you, showing ${spanWhat}"
+            style: label
+            color: muted
+          }
         }
         Grid {
           columns: 2
