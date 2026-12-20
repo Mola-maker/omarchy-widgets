@@ -4,9 +4,9 @@ face "whale-workbench" {
   // Nothing is downloaded, and the face does not control the phone or store keys.
 
   meta {
-    owl: 19
-    description: "A pixel workbench for the coding agents on this phone: ask one, open one, and watch which of the crew are running"
-    version: "1.2"
+    owl: 24
+    description: "A pixel whale workbench: chat with installed agents, watch the crew, and keep local runtime and model settings"
+    version: "1.3"
     license: "MIT"
     category: "dev"
   }
@@ -41,72 +41,285 @@ face "whale-workbench" {
 
   strings {
     en {
-      title: "WHALE WORKBENCH"
-      crew: "CREW"
-      work: "WORKBENCH"
-      ask: "ASK"
-      send: "send"
-      open: "open"
-      manage: "agents"
+      title: "WHALE // WORKBENCH"
+      chat: "Chat"
+      work: "Work"
+      apps: "Apps"
+      desktop: "Desktop"
+      crewTab: "Crew"
+      settings: "Settings"
+      ready: "ready"
+      working: "crew at work"
+      sleeping: "battery saver"
       idle: "idle"
       running: "running"
-      sleeping: "battery saver"
-      working: "crew at work"
-      ready: "ready"
+      connected: n => "${n} running"
+      battery: n => "bat ${n}%"
       noAgents: "No coding agents installed yet"
-      noAgentsHint: "Open the launcher's agent settings to add one. The workbench stays usable either way."
+      noAgentsHint: "Open the launcher's agent settings. Chat, apps, desktop and settings still work."
+      manage: "agents"
       askHint: a => "ask ${a}…"
       askEmpty: "install an agent to ask"
+      send: "Send"
       sent: a => "asked ${a}"
       pickFirst: "pick an agent first"
-      runningN: n => n == 1 ? "1 running" : "${n} running"
-      crewN: n => n == 1 ? "1 agent" : "${n} agents"
-      battery: n => "bat ${n}%"
-      log: "PROCESS LOG"
-      logEmpty: "no crew process right now"
+      open: "open"
+      poke: "poke"
+      tickle: "tickle"
+      chatEmpty: "Ask the selected agent."
+      chatHint: "The reply opens in that agent."
+      stateKicker: "STATE //"
+      tokens: "CREW"
+      turns: "RUNNING"
+      steps: "CPU"
+      todo: "BAT"
+      log: "WORK LOG // PROCESS"
+      logEmpty: "waiting for a crew process…"
+      crewKicker: "CREW // INSTALLED AGENTS"
+      crewEmpty: "No installed agent is on the crew yet."
+      crewCount: (a, b) => "${a}/${b} RUNNING"
+      appsKicker: "~/android $ apps --launch"
+      appsTitle: "Android apps"
+      appsDetail: "Search and open a phone app. The launcher performs the launch."
+      deviceLine: (m, b) => "${m} · battery ${b}%"
+      wifi: "Wi-Fi"
+      bluetooth: "Bluetooth"
+      display: "Display"
+      sound: "Sound"
+      mediaIdle: "nothing playing"
+      mediaNeed: "media controls need notification access"
+      appSearch: "search apps…"
+      appEmpty: "no matching app"
+      deskKicker: "~/desktop $ control --local"
+      deskTitle: "Desktop"
+      deskDetail: "Terminal, files and appearance on this device. Phone control is not part of this face."
+      term: "Terminal"
+      monitor: "System monitor"
+      files: "Files"
+      docs: "Documents"
+      style: "Appearance"
+      customCmd: "Custom desktop command"
+      runTerm: "Run in terminal"
+      cmdHint: "for example btop"
+      crewKicker2: "~/agents $ crew"
+      crewTitle: "Crew"
+      crewDetail: "Installed agents stand in for the original subagent crew. Limits stay on this face."
+      budget: "ANDROID BUDGET"
+      coresMem: (c, g) => "${c} cores · ${g} GB"
+      recommend: n => "suggested crew size ≤ ${n}"
+      saverHint: "battery saver: keep this at 2 or below"
+      budgetHint: "estimated from memory and CPU, not a hard cap"
+      adopt: n => "[use ${n}]"
+      overBudget: "this value is above the local suggestion"
+      maxDepth: "Max depth"
+      maxActive: "Max crew"
+      restrict: "Prefer the default agent"
+      on: "[on]"
+      off: "[off]"
+      saveCrew: "Save crew settings"
+      savedCrew: "crew settings saved on this face"
+      dispatch: "Ask the selected agent for a parallel task"
+      dispatchPrompt: "Please split one independent subtask to another installed agent and summarize the result."
+      children: "// INSTALLED CREW"
+      setKicker: "~/settings $ runtime + provider"
+      setTitle: "Runtime and model"
+      setDetail: "Pick an installed agent. Model notes stay on this face. Keys are not stored here."
+      tabRuntime: "Runtime"
+      tabApi: "API"
+      tabAdvanced: "Advanced"
+      runtimeHead: "AGENTS // INSTALLED RUNTIME"
+      runtimeHint: "A backend is an installed agent CLI. Login stays inside that agent."
+      redetect: "Detect again"
+      searchBackend: "search agents"
+      showInstalled: "Installed"
+      noBackend: "no matching agent"
+      apiHead: "// LOCAL MODEL NOTES"
+      routePh: "route id, for example my-gateway"
+      namePh: "display name"
+      urlPh: "https://example.com/v1"
+      protocol: "Protocol"
+      modelPh: "model id"
+      contextPh: "context"
+      maxPh: "max output"
+      saveProvider: "Save model note"
+      savedProvider: "model note saved on this face"
+      needProvider: "route and model are required"
+      keyNote: "API keys are not stored by this face. Keep them in the agent that uses them."
+      keyMark: "[key:agent]"
+      edit: "edit"
+      modelsN: n => n == 1 ? "1 model" : "${n} models"
+      advPath: "~/.config"
+      advTitle: "Local configuration"
+      advDetail: "Open launcher settings or the home folder. This face does not edit remote host files or store tokens."
+      openAgents: "Agent settings"
+      openStyle: "Appearance"
+      openHome: "Home files"
       role: i => get(["planner", "coder", "researcher", "reviewer"], i % 4, "crew")
+      runningN: n => n == 1 ? "1 running" : "${n} running"
     }
     zh {
-      title: "鲸鱼工作台"
-      crew: "船员"
+      title: "WHALE // WORKBENCH"
+      chat: "对话"
       work: "工作台"
-      ask: "提问"
-      send: "发送"
-      open: "打开"
-      manage: "代理"
+      apps: "应用"
+      desktop: "桌面"
+      crewTab: "船员"
+      settings: "设置"
+      ready: "就绪"
+      working: "船员工作中"
+      sleeping: "省电模式"
       idle: "待命"
       running: "运行中"
-      sleeping: "省电模式"
-      working: "船员工作中"
-      ready: "就绪"
+      connected: n => "${n} 个运行中"
+      battery: n => "电量 ${n}%"
       noAgents: "尚未安装编程代理"
-      noAgentsHint: "打开启动器的代理设置即可添加。没有代理时，工作台仍可查看时间和电量。"
+      noAgentsHint: "打开启动器的代理设置即可。对话、应用、桌面和设置仍然可用。"
+      manage: "代理"
       askHint: a => "向 ${a} 提问…"
       askEmpty: "先安装一个代理再提问"
+      send: "发送"
       sent: a => "已询问 ${a}"
       pickFirst: "请先选择一个代理"
-      runningN: n => "${n} 个运行中"
-      crewN: n => "${n} 个代理"
-      battery: n => "电量 ${n}%"
-      log: "进程日志"
-      logEmpty: "当前没有船员进程"
+      open: "打开"
+      poke: "戳一戳"
+      tickle: "好痒呀"
+      chatEmpty: "向当前代理提问。"
+      chatHint: "回复会在该代理中打开。"
+      stateKicker: "STATE //"
+      tokens: "船员"
+      turns: "运行"
+      steps: "CPU"
+      todo: "电量"
+      log: "WORK LOG // 进程"
+      logEmpty: "等待第一条船员进程…"
+      crewKicker: "CREW // 已安装代理"
+      crewEmpty: "还没有已安装的代理。"
+      crewCount: (a, b) => "${a}/${b} 运行中"
+      appsKicker: "~/android $ apps --launch"
+      appsTitle: "Android 软件"
+      appsDetail: "搜索并打开手机应用。实际打开由启动器执行。"
+      deviceLine: (m, b) => "${m} · 电量 ${b}%"
+      wifi: "Wi-Fi"
+      bluetooth: "蓝牙"
+      display: "显示"
+      sound: "声音"
+      mediaIdle: "当前没有播放"
+      mediaNeed: "媒体控制需要通知权限"
+      appSearch: "输入名称搜索应用…"
+      appEmpty: "没有匹配的应用"
+      deskKicker: "~/desktop $ control --local"
+      deskTitle: "桌面"
+      deskDetail: "这台设备上的终端、文件和外观。本界面不包含手机控制。"
+      term: "交互终端"
+      monitor: "系统监控"
+      files: "文件管理"
+      docs: "桌面文件"
+      style: "外观设置"
+      customCmd: "自定义桌面命令"
+      runTerm: "在终端运行"
+      cmdHint: "例如 btop"
+      crewKicker2: "~/agents $ crew"
+      crewTitle: "船员"
+      crewDetail: "已安装代理对应原来的子代理船员。并发限制只保存在本界面。"
+      budget: "ANDROID BUDGET"
+      coresMem: (c, g) => "${c} 核 · ${g} GB"
+      recommend: n => "建议船员数量 ≤ ${n}"
+      saverHint: "省电模式：建议不超过 2"
+      budgetHint: "按内存与 CPU 估算，不是硬性上限"
+      adopt: n => "[采用 ${n}]"
+      overBudget: "当前值高于本机建议"
+      maxDepth: "最大嵌套深度"
+      maxActive: "最大船员数"
+      restrict: "优先使用默认代理"
+      on: "[开]"
+      off: "[关]"
+      saveCrew: "保存船员设置"
+      savedCrew: "船员设置已保存在本界面"
+      dispatch: "请当前代理处理一个并行任务"
+      dispatchPrompt: "请把一个独立子任务交给另一个已安装代理，并汇总结果。"
+      children: "// 已安装船员"
+      setKicker: "~/settings $ runtime + provider"
+      setTitle: "后端与模型"
+      setDetail: "选择已安装代理。模型备注只留在本界面，这里不保存密钥。"
+      tabRuntime: "后端"
+      tabApi: "API 配置"
+      tabAdvanced: "高级"
+      runtimeHead: "AGENTS // 已安装运行时"
+      runtimeHint: "后端是已安装的代理命令行。登录由该代理自己保管。"
+      redetect: "重新检测"
+      searchBackend: "搜索代理"
+      showInstalled: "已安装"
+      noBackend: "没有匹配的代理"
+      apiHead: "// 本地模型备注"
+      routePh: "路由 ID，例如 my-gateway"
+      namePh: "显示名称"
+      urlPh: "https://example.com/v1"
+      protocol: "协议"
+      modelPh: "模型 ID"
+      contextPh: "上下文"
+      maxPh: "最大输出"
+      saveProvider: "保存模型备注"
+      savedProvider: "模型备注已保存在本界面"
+      needProvider: "需要填写路由和模型"
+      keyNote: "本界面不保存 API 密钥。请把密钥留在使用它的代理里。"
+      keyMark: "[key:agent]"
+      edit: "编辑"
+      modelsN: n => "${n} 个模型"
+      advPath: "~/.config"
+      advTitle: "本地配置"
+      advDetail: "打开启动器设置或主目录。本界面不编辑远程主机文件，也不保存令牌。"
+      openAgents: "代理设置"
+      openStyle: "外观设置"
+      openHome: "主目录文件"
       role: i => get(["规划", "编码", "研究", "审查"], i % 4, "船员")
+      runningN: n => "${n} 个运行中"
     }
   }
 
   state pick = "" persist
   state draft = ""
   state notice = ""
+  state view = "chat"
+  state settingsTab = "runtime"
+  state backendQuery = ""
+  state appQuery = ""
+  state desktopCommand = "btop" persist
+  state notes = []
   state touchAt = -100
   state touchNow = 0
   state touchKind = "poke-left"
+  state providerRoute = "my-gateway" persist
+  state providerName = "My Gateway" persist
+  state providerUrl = "" persist
+  state providerApi = "openai-completions" persist
+  state providerModel = "" persist
+  state providerContext = "128000" persist
+  state providerMaxTokens = "8192" persist
+  state profiles = [] persist
+  state crewDepth = "1" persist
+  state crewActive = "2" persist
+  state crewRestrict = false persist
+  state activeCrew = ""
 
   source now = clock every 1s
   source ag = android.agents
   source bat = android.battery
   source modes = android.modes
+  source dev = android.device
+  source media = android.media
+  source apps = android.apps
+  source sys = android.system every 15s
   source ps = cmd("ps -eo pid=,pcpu=,comm=,args= --sort=-pcpu 2>/dev/null") every 15s
+  source monitor = cmd("command -v btop >/dev/null 2>&1 && printf btop || printf top") every 60s
 
+  let ghBlue = #58A6FF
+  let ghGreen = #3FB950
+  let ghText = #E6EDF3
+  let ghMuted = #8B949E
+  let ghCyan = #39C5CF
+  let pixelPanel = #101B29
+  let pixelPanelAlt = #081321
+  let pixelBorder = #294156
   let installed = ag.installed ?? []
   let agent = find(installed, a => a.bin == pick) ?? ag.default ?? first(installed)
   let rows = lines(ps).map(l => {
@@ -115,26 +328,31 @@ face "whale-workbench" {
     comm: lower(words(trim(l))[2] ?? ""),
     args: lower(drop(words(trim(l)), 3).join(" "))
   }).filter(p => p.pid > 1 && p.comm != "" && p.comm != "ps")
-
   let crew = installed.map((a, i) => {
     bin: a.bin,
     name: a.name ?? a.bin,
     key: a.key,
     icon: a.icon,
     role: str.role(i),
-    hits: rows.filter(p => p.comm == lower(a.bin) || contains(p.args, "/" + lower(a.bin)) || contains(p.args, " " + lower(a.bin))),
     running: len(rows.filter(p => p.comm == lower(a.bin) || contains(p.args, "/" + lower(a.bin)) || contains(p.args, " " + lower(a.bin)))) > 0,
     cpu: sum(rows.filter(p => p.comm == lower(a.bin) || contains(p.args, "/" + lower(a.bin)) || contains(p.args, " " + lower(a.bin))), p => p.cpu)
   })
   let runningN = count(crew, c => c.running)
+  let cpuN = round(sum(crew, c => c.cpu))
   let mood = modes.saver == true ? "sleep" : runningN > 0 ? "work" : "idle"
-  let moodText = mood == "sleep" ? str.sleeping : mood == "work" ? str.working : str.idle
+  let moodText = mood == "sleep" ? str.sleeping : mood == "work" ? str.working : str.ready
+  let moodColor = mood == "sleep" ? ghMuted : mood == "work" ? ghGreen : ghBlue
   let prompt = trim(draft)
   let logRows = crew.filter(c => c.running)
-
-
+  let appHits = trim(appQuery) == "" ? (apps ?? []).take(40) : rank(apps ?? [], trim(appQuery)).take(40)
+  let backends = crew.filter(c => backendQuery == "" || contains(lower(c.name + " " + c.bin), lower(trim(backendQuery))))
+  let memoryAgents = clamp(floor((sys.memory.total ?? 4294967296) / 2147483648), 1, 8)
+  let cpuAgents = clamp(floor((sys.cpu.cores ?? 4) / 2), 1, 8)
+  let recommendedAgents = max(1, min(min(memoryAgents, cpuAgents), modes.saver ? 2 : 8))
+  let memoryTotal = round((sys.memory.total ?? 0) / 1073741824)
   let reaction = touchNow > 0 && now >= touchNow && now - touchNow < 2.11 ? touchKind : ""
   let animation = reaction != "" ? reaction : modes.saver == true ? "sleeping" : runningN >= 3 ? "building" : runningN >= 1 ? "typing" : "idle"
+  let shortScreen = (tileHeight ?? 844) < 700
 
   let spec = animation == "thinking" ? {id: "thinking", w: 55, h: 60, x: 12, y: 1, cols: 16, total: 3400, frames: [{i: 0, ms: 220}, {i: 1, ms: 220}, {i: 2, ms: 260}, {i: 3, ms: 260}, {i: 4, ms: 260}, {i: 5, ms: 300}, {i: 6, ms: 170}, {i: 7, ms: 170}, {i: 8, ms: 170}, {i: 6, ms: 170}, {i: 9, ms: 170}, {i: 10, ms: 170}, {i: 11, ms: 90}, {i: 12, ms: 110}, {i: 13, ms: 200}, {i: 14, ms: 200}, {i: 15, ms: 260}]} :
     animation == "building" ? {id: "building", w: 63, h: 59, x: 0, y: 2, cols: 24, total: 2520, frames: [{i: 0, ms: 130}, {i: 1, ms: 100}, {i: 2, ms: 80}, {i: 3, ms: 90}, {i: 4, ms: 100}, {i: 5, ms: 120}, {i: 6, ms: 90}, {i: 7, ms: 130}, {i: 8, ms: 130}, {i: 9, ms: 100}, {i: 10, ms: 80}, {i: 11, ms: 90}, {i: 12, ms: 100}, {i: 13, ms: 120}, {i: 14, ms: 90}, {i: 15, ms: 130}, {i: 16, ms: 130}, {i: 17, ms: 100}, {i: 18, ms: 80}, {i: 19, ms: 90}, {i: 20, ms: 100}, {i: 21, ms: 120}, {i: 22, ms: 90}, {i: 23, ms: 130}]} :
@@ -158,36 +376,109 @@ face "whale-workbench" {
     animation == "drag" ? {id: "drag", w: 59, h: 51, x: 5, y: 8, cols: 10, total: 1500, frames: range(10).map(i => {i: i, ms: 150})} :
     {id: "idle", w: 52, h: 49, x: 12, y: 12, cols: 13, total: 5280, frames: [{i: 0, ms: 700}, {i: 1, ms: 280}, {i: 2, ms: 280}, {i: 3, ms: 240}, {i: 4, ms: 360}, {i: 5, ms: 60}, {i: 6, ms: 90}, {i: 7, ms: 60}, {i: 0, ms: 650}, {i: 8, ms: 280}, {i: 9, ms: 280}, {i: 10, ms: 240}, {i: 11, ms: 420}, {i: 12, ms: 60}, {i: 6, ms: 80}, {i: 7, ms: 60}, {i: 0, ms: 140}, {i: 7, ms: 60}, {i: 6, ms: 80}, {i: 7, ms: 60}, {i: 0, ms: 800}]}
 
-  let ghBlue = #58A6FF
-  let ghGreen = #3FB950
-  let ghText = #E6EDF3
-  let ghMuted = #8B949E
-  let panel = #101B29
-  let panelAlt = #081321
-  let edge = #294156
-
-  Column {
-    fill: true
-    background: #06101C
-
+  component DeepSeaBackground() {
     Canvas {
+      fill: true
+      rect(0, 0, width, height, fill: linear(0, 0, 0, height, [#0A1B2E, #06111F, #02070E]))
+      for i in range(28) {
+        let bx = floor(hash(i, 31) * width / 4) * 4
+        let by = floor(hash(i, 47) * height * 0.78 / 4) * 4
+        text(i % 5 == 0 ? "o" : i % 3 == 0 ? "+" : ".", bx, by, size: i % 5 == 0 ? 11 : 8, font: mono, color: alpha(ghCyan, 0.08 + hash(i, 9) * 0.10))
+      }
+      for i in range(7) {
+        text(i % 2 == 0 ? "~   ~  .  ~     ~  .   ~" : "  ~  .   ~    ~   ~  .", -4 + i * 7, height * 0.50 + i * 31, size: 12, font: mono, color: alpha(ghBlue, 0.055 + i * 0.009))
+      }
+      text("      .-\"\"-.        ~      .-.", width - 178, height * 0.25, size: 10, font: mono, color: alpha(ghBlue, 0.12))
+      text("  ___/  .--. \\___  ~     /   \\", width - 178, height * 0.25 + 15, size: 10, font: mono, color: alpha(ghBlue, 0.12))
+      for i in range(24) {
+        let sx = i * width / 23
+        let sh = 12 + floor(hash(i, 71) * 8) * 4
+        rect(sx - 3, height - sh, max(5, width / 23 + 2), sh, fill: alpha(i % 3 == 0 ? #17334A : #0D2437, 0.78))
+        if i % 4 == 0 {
+          text("Y", sx, height - sh - 10, size: 16, font: mono, color: alpha(ghGreen, 0.16))
+          text(" |", sx, height - sh + 3, size: 12, font: mono, color: alpha(ghGreen, 0.13))
+        }
+      }
+      rect(0, height - 5, width, 5, fill: #02060B)
+      rect(0, 0, width, height, fill: linear(0, 0, 0, height, [alpha(#020711, 0.38), alpha(#020711, 0.18), alpha(#020711, 0.72)]))
+    }
+  }
+
+  component ActionButton(label, tone = "secondary", selected = false, compact = false, disabled = false) {
+    let tint = tone == "primary" ? ghBlue : tone == "success" ? ghGreen : tone == "danger" ? red : tone == "warning" ? yellow : tone == "info" ? ghCyan : ghMuted
+    let solid = tone == "primary" || tone == "success" || tone == "danger" || tone == "warning"
+    Box {
+      padding: compact ? [10, 8] : [12, 10]
+      background: disabled ? alpha(pixelPanel, 0.45) : selected ? alpha(tint, 0.25) : solid ? alpha(tint, tone == "danger" ? 0.15 : 0.19) : tone == "ghost" ? transparent : alpha(pixelPanelAlt, 0.94)
+      border: tone == "ghost" && !selected ? 0 : 1
+      borderColor: disabled ? alpha(pixelBorder, 0.55) : selected || solid ? alpha(tint, 0.85) : tone == "ghost" ? transparent : pixelBorder
+      radius: 0
+      clip: true
+      opacity: disabled ? 0.48 : 1
+      Row {
+        align: center
+        justify: center
+        gap: 6
+        if selected { Text { font: mono; text: "›"; fontSize: 12; color: tint } }
+        Text { font: mono; text: label; fontSize: 12; bold: selected || solid; color: disabled ? ghMuted : tone == "secondary" || tone == "ghost" ? ghText : tint; align: center; maxLines: 2 }
+      }
+    }
+  }
+
+  component SectionTitle(kicker, heading, detail = "") {
+    Column {
       fill: width
-      height: 280
+      gap: 3
+      padding: [4, 2]
+      Text { font: mono; text: kicker; fontSize: 10; color: ghGreen }
+      Text { font: mono; text: heading; fontSize: 16; color: ghText }
+      if detail != "" { Text { font: mono; text: detail; fontSize: 11; color: ghMuted; maxLines: 3 } }
+    }
+  }
+
+  component Stat(label, value, tint = ghText) {
+    Column {
+      weight: 1
+      gap: 1
+      align: center
+      Text { font: mono; text: value; fontSize: 16; color: tint; maxLines: 1 }
+      Text { font: mono; text: label; fontSize: 10; color: ghMuted; align: center }
+    }
+  }
+
+  component Whale() {
+    Canvas {
+      fill: true
       onTap: {
         touchAt = time
         touchNow = now
         touchKind = x < (tileWidth ?? 390) / 2 ? "poke-left" : "poke-right"
+        haptic("light")
       }
       onLongPress: {
         touchAt = time
         touchNow = now
         touchKind = "tickle"
+        haptic("strong")
       }
-      rect(0, 0, width, height, fill: linear(0, 0, 0, height, [#0A1B2E, #06101C]))
-      for i in range(18) {
-        text(i % 3 == 0 ? "+" : ".", 8 + i * 20, 18 + (i % 5) * 10, size: 10, font: mono, color: alpha(ghBlue, 0.18))
+      rect(0, 0, width, height, fill: #0D1117)
+      for y in range(0, floor(height), 4) {
+        rect(0, y, width, 1, fill: alpha(ghText, 0.018))
       }
-      text("~  ~  ~  ~  ~  ~  ~  ~", 12, height - 18, size: 12, font: mono, color: alpha(ghBlue, 0.35))
+      for i in range(6) {
+        text(i % 2 == 0 ? "~  ~  ~  ~  ~  ~  ~  ~  ~  ~" : "  ~  ~  ~  ~  ~  ~  ~  ~  ~", 4, height * 0.58 + i * 14, size: 10, font: mono, color: alpha(i % 2 == 0 ? ghBlue : ghGreen, 0.13 + i * 0.025))
+      }
+      text("$ whale --follow", 10, height - 30, size: 9, font: mono, color: alpha(ghGreen, 0.52))
+      text("[crew : ${runningN} running]", 10, height - 15, size: 9, font: mono, color: alpha(ghMuted, 0.55))
+      for i in range(16) {
+        let bx = floor(hash(i, 4) * width / 4) * 4
+        let by = floor((hash(i, 8) * height - time * (3 + i % 3) + height * 2) % height / 4) * 4
+        text(i % 3 == 0 ? "+" : ".", bx, by, size: 9, font: mono, color: alpha(ghCyan, 0.10 + 0.15 * abs(sin(time + i))))
+      }
+      rect(8, 8, 24, 2, fill: pixelBorder)
+      rect(8, 8, 2, 24, fill: pixelBorder)
+      rect(width - 32, 8, 24, 2, fill: pixelBorder)
+      rect(width - 10, 8, 2, 24, fill: pixelBorder)
 
       let p = clamp(floor(min((width - 24) / 69, (height - 24) / 66)), 2, 4)
       let ox = (width - 69 * p) / 2
@@ -225,13 +516,121 @@ face "whale-workbench" {
       else if spec.id == "tickle" { clip(dx, dy, fw, fh) { image(tickleSheet, dx - art * fw, dy, sheetW, fh) } }
       else if spec.id == "drag" { clip(dx, dy, fw, fh) { image(dragSheet, dx - art * fw, dy, sheetW, fh) } }
     }
+  }
 
+  component AgentCrew() {
     Column {
       fill: width
-      weight: 1
+      gap: 7
+      padding: [10, 11]
+      background: pixelPanelAlt
+      border: 1
+      borderColor: runningN > 0 ? alpha(ghBlue, 0.58) : pixelBorder
+      Row {
+        fill: width
+        align: center
+        Text { font: mono; text: str.crewKicker; fontSize: 10; color: ghMuted; weight: 1 }
+        Text { font: mono; text: str.crewCount(runningN, len(crew)); fontSize: 9; color: runningN > 0 ? ghGreen : ghMuted }
+      }
+      if len(crew) == 0 {
+        Text { font: mono; text: str.crewEmpty; fontSize: 12; color: ghMuted; maxLines: 2 }
+      } else {
+        Row {
+          fill: width
+          scroll: true
+          gap: 8
+          for c in crew.take(8) key c.bin {
+            Column {
+              width: (tileWidth ?? 390) < 420 ? 132 : 156
+              gap: 5
+              padding: 8
+              background: pixelPanel
+              border: 1
+              borderColor: agent != null && c.bin == agent.bin ? ghBlue : pixelBorder
+              onTap: { pick = c.bin; activeCrew = c.bin; notice = ""; haptic("light") }
+              Row {
+                gap: 8
+                align: center
+                Image { src: c.icon; size: 28; visible: c.icon != null }
+                Column {
+                  weight: 1
+                  gap: 2
+                  Text { font: mono; text: c.name; fontSize: 12; color: ghText; maxLines: 2 }
+                  Text { font: mono; text: c.running ? "RUNNING" : "IDLE"; fontSize: 9; color: c.running ? ghGreen : ghMuted }
+                }
+              }
+              Text { font: mono; text: "${c.role} · ${c.bin}"; fontSize: 9; color: ghMuted; maxLines: 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  component Composer() {
+    Column {
+      fill: width
+      gap: 6
+      padding: 8
+      background: pixelPanelAlt
+      border: 1
+      borderColor: pixelBorder
+      Input {
+        fill: width
+        text: draft
+        underline: false
+        background: #0D1117
+        placeholder: agent == null ? str.askEmpty : str.askHint(agent.bin)
+        onChange: draft = value
+        onSubmit: {
+          if prompt == "" {
+            notice = ""
+          } else if agent == null {
+            notice = str.pickFirst
+            launcher("agents")
+          } else {
+            ask(prompt, agent.bin)
+            notes = len(notes) >= 12 ? drop(notes, len(notes) - 11) + [{text: prompt, who: agent.bin}] : notes + [{text: prompt, who: agent.bin}]
+            notice = str.sent(agent.bin)
+            draft = ""
+          }
+        }
+      }
+      Row {
+        fill: width
+        gap: 8
+        Box {
+          weight: 1
+          onTap: {
+            if prompt == "" {
+              notice = ""
+            } else if agent == null {
+              notice = str.pickFirst
+              launcher("agents")
+            } else {
+              ask(prompt, agent.bin)
+              notes = len(notes) >= 12 ? drop(notes, len(notes) - 11) + [{text: prompt, who: agent.bin}] : notes + [{text: prompt, who: agent.bin}]
+              notice = str.sent(agent.bin)
+              draft = ""
+              haptic("light")
+            }
+          }
+          ActionButton { label: str.send; tone: "primary" }
+        }
+        Box { onTap: { launcher("agents"); haptic("light") }; ActionButton { label: str.manage; tone: "ghost"; compact: true } }
+      }
+      if notice != "" { Text { font: mono; text: notice; fontSize: 11; color: ghGreen; maxLines: 2 } }
+    }
+  }
+
+  Box {
+    fill: true
+    align: center
+    DeepSeaBackground { }
+    Column {
+      fill: true
       gap: 8
-      padding: [12, 8, 12, 10]
-      scroll: true
+      padding: [12, 10, 12, 8]
 
       Row {
         fill: width
@@ -240,164 +639,460 @@ face "whale-workbench" {
         Column {
           weight: 1
           gap: 1
-          Text { text: str.title; font: mono; fontSize: 16; color: ghText; maxLines: 1 }
-          Text { text: "${fmtTime(now, "HH:mm")}  ·  ${moodText}  ·  ${str.runningN(runningN)}"; font: mono; fontSize: 11; color: ghMuted; maxLines: 1 }
+          Text { font: mono; text: str.title; fontSize: 16; color: ghText; maxLines: 1 }
+          Row {
+            gap: 6
+            align: center
+            Text { font: mono; text: "■"; fontSize: 9; color: runningN > 0 ? ghGreen : ghMuted }
+            Text { font: mono; text: "${fmtTime(now, "HH:mm")} · ${moodText} · ${str.connected(runningN)}"; fontSize: 11; color: ghMuted; maxLines: 1 }
+          }
         }
-        Text { text: str.battery(bat.level ?? 0); font: mono; fontSize: 11; color: bat.charging == true ? ghGreen : ghMuted }
+        Text { font: mono; text: str.battery(bat.level ?? 0); fontSize: 11; color: bat.charging == true ? ghGreen : ghMuted }
       }
 
       Row {
         fill: width
-        gap: 8
-        Box {
-          weight: 1
-          padding: [8, 8]
-          background: panel
-          border: 1
-          borderColor: edge
-          Column {
-            gap: 2
-            Text { text: str.crew; font: mono; fontSize: 10; color: ghBlue }
-            Text { text: str.crewN(len(installed)); font: mono; fontSize: 14; color: ghText }
-          }
-        }
-        Box {
-          weight: 1
-          padding: [8, 8]
-          background: panel
-          border: 1
-          borderColor: edge
-          Column {
-            gap: 2
-            Text { text: str.work; font: mono; fontSize: 10; color: ghBlue }
-            Text { text: moodText; font: mono; fontSize: 14; color: runningN > 0 ? ghGreen : ghText }
-          }
-        }
+        gap: 4
+        scroll: true
+        Box { onTap: { view = "chat"; haptic("light") }; ActionButton { label: str.chat; tone: "primary"; selected: view == "chat"; compact: true } }
+        Box { onTap: { view = "work"; haptic("light") }; ActionButton { label: str.work; tone: "primary"; selected: view == "work"; compact: true } }
+        Box { onTap: { view = "apps"; haptic("light") }; ActionButton { label: str.apps; tone: "success"; selected: view == "apps"; compact: true } }
+        Box { onTap: { view = "desktop"; haptic("light") }; ActionButton { label: str.desktop; tone: "success"; selected: view == "desktop"; compact: true } }
+        Box { onTap: { view = "agents"; haptic("light") }; ActionButton { label: str.crewTab; tone: "success"; selected: view == "agents"; compact: true } }
+        Box { onTap: { view = "settings"; haptic("light") }; ActionButton { label: str.settings; tone: "success"; selected: view == "settings"; compact: true } }
       }
 
-      if len(installed) == 0 {
-        Column {
+      if view == "chat" {
+        Box {
           fill: width
-          gap: 8
-          padding: 12
-          background: panelAlt
+          height: shortScreen ? 120 : 168
+          background: pixelPanelAlt
           border: 2
-          borderColor: ghBlue
-          Text { text: str.noAgents; font: mono; fontSize: 14; color: ghText }
-          Text { text: str.noAgentsHint; fontSize: 12; color: ghMuted; maxLines: 3 }
-          Box {
-            padding: [8, 10]
-            background: panel
-            border: 1
-            borderColor: ghBlue
-            onTap: launcher("agents")
-            Text { text: str.manage; font: mono; fontSize: 13; color: ghBlue; align: center; fill: width }
+          borderColor: pixelBorder
+          clip: true
+          Whale { }
+          Column {
+            padding: [10, 12]
+            gap: 2
+            Text { font: mono; text: "${str.stateKicker} ${moodText}"; fontSize: 10; color: moodColor }
+            if reaction != "" { Text { font: mono; text: reaction == "tickle" ? str.tickle : str.poke; fontSize: 11; color: ghBlue } }
           }
         }
-      } else {
-        Text { text: str.crew; font: mono; fontSize: 11; color: ghMuted }
-        for c in crew key c.bin {
+        AgentCrew { }
+        Column {
+          weight: 1
+          fill: width
+          gap: 6
+          scroll: true
+          if len(notes) == 0 {
+            Column {
+              align: center
+              gap: 6
+              padding: 12
+              Text { font: mono; text: str.chatEmpty; fontSize: 13; color: ghText; align: center }
+              Text { font: mono; text: str.chatHint; fontSize: 11; color: ghMuted; align: center; maxLines: 3 }
+            }
+          }
+          for n in notes key n.text {
+            Column {
+              fill: width
+              gap: 2
+              padding: 8
+              background: pixelPanel
+              border: 1
+              borderColor: pixelBorder
+              Text { font: mono; text: n.who; fontSize: 10; color: ghBlue }
+              Text { font: mono; text: n.text; fontSize: 12; color: ghText; maxLines: 4 }
+            }
+          }
+        }
+        Composer { }
+      } else if view == "work" {
+        Column {
+          weight: 1
+          fill: width
+          gap: 8
+          scroll: true
+          Box {
+            fill: width
+            height: shortScreen ? 150 : 200
+            background: pixelPanelAlt
+            border: 2
+            borderColor: pixelBorder
+            clip: true
+            Whale { }
+            Column {
+              padding: [12, 12]
+              gap: 2
+              Text { font: mono; text: str.stateKicker; fontSize: 9; color: ghMuted }
+              Text { font: mono; text: moodText; fontSize: 16; color: moodColor }
+            }
+          }
+          AgentCrew { }
           Row {
             fill: width
-            gap: 8
-            padding: [8, 10]
-            background: panel
-            border: 1
-            borderColor: agent != null && c.bin == agent.bin ? ghBlue : edge
-            onTap: { pick = c.bin; notice = "" }
-            Image { src: c.icon; size: 28; visible: c.icon != null }
-            Column {
-              weight: 1
-              gap: 1
-              Text { text: c.name; font: mono; fontSize: 13; color: ghText; maxLines: 1 }
-              Text { text: "${c.role}  ·  ${c.running ? str.running : str.idle}${c.running ? "  ·  " + fixed(c.cpu, 0) + "%" : ""}"; font: mono; fontSize: 10; color: c.running ? ghGreen : ghMuted; maxLines: 1 }
-            }
-            Text {
-              text: str.open
-              font: mono
-              fontSize: 11
-              color: ghBlue
-              onTap: open(c.key)
-            }
+            padding: [8, 4]
+            background: pixelPanel
+            Stat { label: str.tokens; value: "${len(crew)}"; tint: ghCyan }
+            Stat { label: str.turns; value: "${runningN}" }
+            Stat { label: str.steps; value: "${cpuN}%"; tint: cpuN > 40 ? yellow : ghText }
+            Stat { label: str.todo; value: "${bat.level ?? 0}%"; tint: ghGreen }
           }
-        }
-      }
-
-      Column {
-        fill: width
-        gap: 6
-        padding: 10
-        background: panelAlt
-        border: 1
-        borderColor: edge
-        Text { text: str.ask; font: mono; fontSize: 11; color: ghBlue }
-        Input {
-          fill: width
-          text: draft
-          underline: false
-          background: #0D1117
-          placeholder: agent == null ? str.askEmpty : str.askHint(agent.bin)
-          onChange: draft = value
-          onSubmit: {
-            if prompt == "" {
-              notice = ""
-            } else if agent == null {
-              notice = str.pickFirst
-              launcher("agents")
-            } else {
-              ask(prompt, agent.bin)
-              notice = str.sent(agent.bin)
-              draft = ""
-            }
-          }
-        }
-        Row {
-          fill: width
-          gap: 8
-          Box {
-            weight: 1
-            padding: [8, 8]
-            background: panel
-            border: 1
-            borderColor: ghBlue
-            onTap: {
-              if prompt == "" {
-                notice = ""
-              } else if agent == null {
-                notice = str.pickFirst
-                launcher("agents")
-              } else {
-                ask(prompt, agent.bin)
-                notice = str.sent(agent.bin)
-                draft = ""
+          Column {
+            fill: width
+            gap: 6
+            padding: [10, 12]
+            background: pixelPanel
+            Text { font: mono; text: str.log; fontSize: 11; color: ghMuted }
+            if len(logRows) == 0 { Text { font: mono; text: str.logEmpty; fontSize: 12; color: ghMuted } }
+            for c in logRows key c.bin {
+              Row {
+                gap: 8
+                Text { font: mono; text: "■"; fontSize: 9; color: ghGreen }
+                Text { font: mono; text: "${c.bin}  ${fixed(c.cpu, 1)}%  ${str.running}"; fontSize: 12; color: ghText; maxLines: 1 }
               }
             }
-            Text { text: str.send; font: mono; fontSize: 13; color: ghText; align: center; fill: width }
           }
-          Box {
+        }
+        Composer { }
+      } else if view == "apps" {
+        Column {
+          weight: 1
+          fill: width
+          gap: 8
+          SectionTitle { kicker: str.appsKicker; heading: str.appsTitle; detail: str.appsDetail }
+          Row {
+            fill: width
             padding: [8, 10]
+            background: pixelPanel
             border: 1
-            borderColor: edge
-            onTap: launcher("agents")
-            Text { text: str.manage; font: mono; fontSize: 13; color: ghMuted }
+            borderColor: pixelBorder
+            Text { font: mono; text: "DEVICE"; fontSize: 9; color: ghMuted; weight: 1 }
+            Text { font: mono; text: str.deviceLine(dev.model ?? "Android", bat.level ?? 0); fontSize: 12; color: ghText }
+          }
+          Row {
+            fill: width
+            gap: 6
+            Box { weight: 1; onTap: { haptic("light"); settings("wifi") }; ActionButton { label: str.wifi; tone: "primary"; compact: true } }
+            Box { weight: 1; onTap: { haptic("light"); settings("bluetooth") }; ActionButton { label: str.bluetooth; tone: "primary"; compact: true } }
+          }
+          Row {
+            fill: width
+            gap: 6
+            Box { weight: 1; onTap: { haptic("light"); settings("display") }; ActionButton { label: str.display; tone: "primary"; compact: true } }
+            Box { weight: 1; onTap: { haptic("light"); settings("sound") }; ActionButton { label: str.sound; tone: "primary"; compact: true } }
+          }
+          Row {
+            fill: width
+            gap: 6
+            padding: [7, 10]
+            background: pixelPanel
+            border: 1
+            borderColor: pixelBorder
+            align: center
+            Column {
+              weight: 1
+              Text { font: mono; text: media.available == false ? str.mediaNeed : (media.title == null || media.title == "" ? str.mediaIdle : media.title); fontSize: 12; color: ghText; maxLines: 1 }
+              Text { font: mono; text: media.artist ?? "ANDROID MEDIA"; fontSize: 11; color: ghMuted; maxLines: 1 }
+            }
+            Box { onTap: { haptic("light"); media("previous") }; ActionButton { label: "|◀"; tone: "ghost"; compact: true } }
+            Box { onTap: { haptic("light"); media("toggle") }; ActionButton { label: media.playing ? "||" : "▶"; tone: "success"; compact: true } }
+            Box { onTap: { haptic("light"); media("next") }; ActionButton { label: "▶|"; tone: "ghost"; compact: true } }
+          }
+          Input { fill: width; text: appQuery; placeholder: str.appSearch; underline: false; background: pixelPanel; onChange: appQuery = value }
+          Column {
+            weight: 1
+            fill: width
+            gap: 5
+            scroll: true
+            if len(appHits) == 0 { Text { font: mono; text: str.appEmpty; fontSize: 12; color: ghMuted; padding: 12; align: center } }
+            for a in appHits key a.key {
+              Row {
+                fill: width
+                gap: 10
+                padding: [8, 10]
+                background: pixelPanel
+                border: 1
+                borderColor: pixelBorder
+                align: center
+                onTap: { open(a.key); haptic("light") }
+                Image { src: a.icon; size: 28; visible: a.icon != null }
+                Column {
+                  weight: 1
+                  Text { font: mono; text: a.name; fontSize: 13; color: ghText; maxLines: 1 }
+                  Text { font: mono; text: a.package ?? "APP"; fontSize: 9; color: ghMuted; maxLines: 1 }
+                }
+                Text { font: mono; text: "run >"; fontSize: 11; color: ghBlue }
+              }
+            }
           }
         }
-        if notice != "" { Text { text: notice; font: mono; fontSize: 11; color: ghGreen; maxLines: 2 } }
-      }
-
-      Column {
-        fill: width
-        gap: 4
-        padding: 10
-        background: panel
-        border: 1
-        borderColor: edge
-        Text { text: str.log; font: mono; fontSize: 11; color: ghMuted }
-        if len(logRows) == 0 {
-          Text { text: str.logEmpty; font: mono; fontSize: 12; color: ghMuted }
+      } else if view == "desktop" {
+        Column {
+          weight: 1
+          fill: width
+          gap: 8
+          scroll: true
+          SectionTitle { kicker: str.deskKicker; heading: str.deskTitle; detail: str.deskDetail }
+          Row {
+            fill: width
+            gap: 6
+            Box { weight: 1; onTap: { haptic("light"); terminal("", "WHALE // TERMINAL") }; ActionButton { label: str.term; tone: "success" } }
+            Box { weight: 1; onTap: { haptic("light"); terminal(monitor == "btop" ? "btop" : "top", "WHALE // SYSTEM") }; ActionButton { label: str.monitor; tone: "primary" } }
+          }
+          Row {
+            fill: width
+            gap: 6
+            Box { weight: 1; onTap: { haptic("light"); run("omarchy-files ~") }; ActionButton { label: str.files } }
+            Box { weight: 1; onTap: { haptic("light"); run("omarchy-files ~/Documents") }; ActionButton { label: str.docs } }
+          }
+          Box { onTap: { haptic("light"); launcher("style") }; ActionButton { label: str.style } }
+          Column {
+            fill: width
+            gap: 7
+            padding: 12
+            background: pixelPanel
+            border: 1
+            borderColor: pixelBorder
+            Text { font: mono; text: "$ exec --terminal"; fontSize: 11; color: ghGreen }
+            Text { font: mono; text: str.customCmd; fontSize: 13; color: ghText }
+            Input { fill: width; text: desktopCommand; placeholder: str.cmdHint; underline: false; background: #0D1117; onChange: desktopCommand = value }
+            Box {
+              onTap: { if trim(desktopCommand) != "" { terminal("${sh(trim(desktopCommand))}", "WHALE // COMMAND"); haptic("light") } }
+              ActionButton { label: str.runTerm; tone: "success"; disabled: trim(desktopCommand) == "" }
+            }
+          }
         }
-        for c in logRows key c.bin {
-          Text { text: "${c.bin}  ${fixed(c.cpu, 1)}%  ${str.running}"; font: mono; fontSize: 12; color: ghText; maxLines: 1 }
+      } else if view == "agents" {
+        Column {
+          weight: 1
+          fill: width
+          gap: 8
+          scroll: true
+          SectionTitle { kicker: str.crewKicker2; heading: str.crewTitle; detail: str.crewDetail }
+          AgentCrew { }
+          Column {
+            fill: width
+            gap: 6
+            padding: [9, 10]
+            background: pixelPanel
+            border: 1
+            borderColor: num(crewActive) > recommendedAgents ? yellow : pixelBorder
+            Row {
+              fill: width
+              Text { font: mono; text: str.budget; fontSize: 10; color: ghGreen; weight: 1 }
+              Text { font: mono; text: str.coresMem(sys.cpu.cores ?? "?", memoryTotal); fontSize: 9; color: ghMuted }
+            }
+            Text { font: mono; text: str.recommend(recommendedAgents); fontSize: 12; color: ghText }
+            Row {
+              fill: width
+              align: center
+              Text { font: mono; text: modes.saver ? str.saverHint : str.budgetHint; fontSize: 11; color: modes.saver ? yellow : ghMuted; weight: 1 }
+              Text { font: mono; text: str.adopt(recommendedAgents); fontSize: 11; color: ghBlue; onTap: { crewActive = "${recommendedAgents}"; haptic("light") } }
+            }
+            if num(crewActive) > recommendedAgents { Text { font: mono; text: str.overBudget; fontSize: 11; color: yellow; maxLines: 2 } }
+          }
+          Row {
+            fill: width
+            gap: 7
+            padding: 10
+            background: pixelPanel
+            border: 1
+            borderColor: pixelBorder
+            Column {
+              weight: 1
+              Text { font: mono; text: str.maxDepth; fontSize: 11; color: ghMuted }
+              Input { text: crewDepth; onChange: crewDepth = trim(value) }
+            }
+            Column {
+              weight: 1
+              Text { font: mono; text: str.maxActive; fontSize: 11; color: ghMuted }
+              Input { text: crewActive; onChange: crewActive = trim(value) }
+            }
+          }
+          Row {
+            fill: width
+            padding: [8, 10]
+            background: pixelPanel
+            Text { font: mono; text: str.restrict; fontSize: 12; color: ghText; weight: 1 }
+            Text { font: mono; text: crewRestrict ? str.on : str.off; fontSize: 12; color: crewRestrict ? ghGreen : ghMuted; onTap: crewRestrict = !crewRestrict }
+          }
+          Box { onTap: { notice = str.savedCrew; haptic("light") }; ActionButton { label: str.saveCrew; tone: "success" } }
+          Box {
+            onTap: {
+              if agent == null { notice = str.pickFirst; launcher("agents") }
+              else { ask(str.dispatchPrompt, agent.bin); notice = str.sent(agent.bin); haptic("light") }
+            }
+            ActionButton { label: str.dispatch; tone: "primary" }
+          }
+          Text { font: mono; text: str.children; fontSize: 10; color: ghMuted }
+          for c in crew key c.bin {
+            Row {
+              fill: width
+              gap: 8
+              padding: 10
+              background: pixelPanel
+              border: 1
+              borderColor: activeCrew == c.bin ? ghBlue : pixelBorder
+              align: center
+              onTap: { activeCrew = activeCrew == c.bin ? "" : c.bin; pick = c.bin; haptic("light") }
+              Image { src: c.icon; size: 28; visible: c.icon != null }
+              Column {
+                weight: 1
+                Text { font: mono; text: c.name; fontSize: 13; color: ghText; maxLines: 1 }
+                Text { font: mono; text: "${c.role} · ${c.running ? str.running : str.idle}"; fontSize: 10; color: c.running ? ghGreen : ghMuted }
+              }
+              Text { font: mono; text: str.open; fontSize: 11; color: ghBlue; onTap: open(c.key) }
+            }
+          }
+          if notice != "" { Text { font: mono; text: notice; fontSize: 11; color: ghGreen; maxLines: 2 } }
+        }
+      } else {
+        Column {
+          weight: 1
+          fill: width
+          gap: 8
+          scroll: true
+          SectionTitle { kicker: str.setKicker; heading: str.setTitle; detail: str.setDetail }
+          Row {
+            fill: width
+            gap: 6
+            Box { weight: 1; onTap: { settingsTab = "runtime"; haptic("light") }; ActionButton { label: str.tabRuntime; tone: "primary"; selected: settingsTab == "runtime"; compact: true } }
+            Box { weight: 1; onTap: { settingsTab = "api"; haptic("light") }; ActionButton { label: str.tabApi; tone: "success"; selected: settingsTab == "api"; compact: true } }
+            Box { weight: 1; onTap: { settingsTab = "advanced"; haptic("light") }; ActionButton { label: str.tabAdvanced; tone: "success"; selected: settingsTab == "advanced"; compact: true } }
+          }
+          if settingsTab == "runtime" {
+            Column {
+              fill: width
+              gap: 8
+              padding: 11
+              background: pixelPanelAlt
+              border: 1
+              borderColor: ghBlue
+              Row {
+                fill: width
+                Text { font: mono; text: str.runtimeHead; fontSize: 10; color: ghCyan; weight: 1 }
+                Text { font: mono; text: "${len(crew)} CLI"; fontSize: 9; color: ghGreen }
+              }
+              Text { font: mono; text: str.runtimeHint; fontSize: 12; color: ghText; maxLines: 3 }
+              Box { onTap: { haptic("light"); refresh() }; ActionButton { label: str.redetect; tone: "primary"; compact: true } }
+            }
+            Input { fill: width; text: backendQuery; placeholder: str.searchBackend; underline: false; background: pixelPanel; onChange: backendQuery = value }
+            if len(backends) == 0 { Text { font: mono; text: str.noBackend; fontSize: 12; color: ghMuted; padding: 8 } }
+            for c in backends key c.bin {
+              Column {
+                fill: width
+                gap: 6
+                padding: 10
+                background: pixelPanel
+                border: 1
+                borderColor: agent != null && c.bin == agent.bin ? ghBlue : pixelBorder
+                Row {
+                  fill: width
+                  align: center
+                  gap: 8
+                  Image { src: c.icon; size: 28; visible: c.icon != null }
+                  Column {
+                    weight: 1
+                    Text { font: mono; text: c.name; fontSize: 13; color: ghText; maxLines: 1 }
+                    Text { font: mono; text: "${c.bin} · ${c.running ? str.running : str.idle}"; fontSize: 10; color: c.running ? ghGreen : ghMuted }
+                  }
+                }
+                Row {
+                  fill: width
+                  gap: 6
+                  Box { weight: 1; onTap: { pick = c.bin; view = "chat"; haptic("light") }; ActionButton { label: str.chat; tone: "success"; compact: true } }
+                  Box { weight: 1; onTap: { open(c.key); haptic("light") }; ActionButton { label: str.open; tone: "primary"; compact: true } }
+                }
+              }
+            }
+          } else if settingsTab == "advanced" {
+            Column {
+              fill: width
+              gap: 8
+              padding: 12
+              background: pixelPanel
+              border: 1
+              borderColor: pixelBorder
+              Text { font: mono; text: str.advPath; fontSize: 11; color: ghCyan }
+              Text { font: mono; text: str.advTitle; fontSize: 14; color: ghText }
+              Text { font: mono; text: str.advDetail; fontSize: 12; color: ghMuted; maxLines: 4 }
+              Box { onTap: { haptic("light"); launcher("agents") }; ActionButton { label: str.openAgents; tone: "primary" } }
+              Box { onTap: { haptic("light"); launcher("style") }; ActionButton { label: str.openStyle } }
+              Box { onTap: { haptic("light"); run("omarchy-files ~") }; ActionButton { label: str.openHome } }
+            }
+          } else {
+            Text { font: mono; text: str.apiHead; fontSize: 10; color: ghMuted }
+            for p in profiles key p.route {
+              Row {
+                fill: width
+                gap: 8
+                padding: [9, 10]
+                background: pixelPanel
+                border: 1
+                borderColor: pixelBorder
+                align: center
+                onTap: {
+                  providerRoute = p.route
+                  providerName = p.displayName
+                  providerUrl = p.baseURL
+                  providerApi = p.api
+                  providerModel = p.model
+                  providerContext = p.context
+                  providerMaxTokens = p.maxTokens
+                  haptic("light")
+                }
+                Column {
+                  weight: 1
+                  Text { font: mono; text: p.displayName; fontSize: 13; color: ghText; maxLines: 1 }
+                  Text { font: mono; text: "${p.route} · ${p.model}"; fontSize: 10; color: ghMuted; maxLines: 1 }
+                }
+                Text { font: mono; text: str.keyMark; fontSize: 9; color: ghMuted }
+                Text { font: mono; text: str.edit; fontSize: 10; color: ghBlue }
+              }
+            }
+            Column {
+              fill: width
+              gap: 7
+              padding: 11
+              background: pixelPanel
+              border: 1
+              borderColor: ghBlue
+              Text { font: mono; text: "01 // PROVIDER"; fontSize: 10; color: ghBlue }
+              Input { fill: width; text: providerRoute; placeholder: str.routePh; onChange: providerRoute = trim(value) }
+              Input { fill: width; text: providerName; placeholder: str.namePh; onChange: providerName = value }
+              Input { fill: width; text: providerUrl; placeholder: str.urlPh; onChange: providerUrl = trim(value) }
+              Row {
+                fill: width
+                align: center
+                Text { font: mono; text: str.protocol; fontSize: 12; color: ghMuted; weight: 1 }
+                Text { font: mono; text: providerApi; fontSize: 11; color: ghCyan; onTap: providerApi = providerApi == "openai-completions" ? "openai-responses" : providerApi == "openai-responses" ? "anthropic-messages" : "openai-completions" }
+              }
+              Text { font: mono; text: "02 // MODEL"; fontSize: 10; color: ghBlue }
+              Input { fill: width; text: providerModel; placeholder: str.modelPh; onChange: providerModel = trim(value) }
+              Row {
+                fill: width
+                gap: 6
+                Input { text: providerContext; placeholder: str.contextPh; weight: 1; onChange: providerContext = trim(value) }
+                Input { text: providerMaxTokens; placeholder: str.maxPh; weight: 1; onChange: providerMaxTokens = trim(value) }
+              }
+              Box {
+                onTap: {
+                  if trim(providerRoute) == "" || trim(providerModel) == "" {
+                    notice = str.needProvider
+                  } else {
+                    profiles = profiles.filter(p => p.route != providerRoute) + [{route: providerRoute, displayName: providerName, baseURL: providerUrl, api: providerApi, model: providerModel, context: providerContext, maxTokens: providerMaxTokens}]
+                    notice = str.savedProvider
+                  }
+                  haptic("light")
+                }
+                ActionButton { label: str.saveProvider; tone: "success" }
+              }
+              Text { font: mono; text: "03 // API KEY"; fontSize: 10; color: ghBlue }
+              Text { font: mono; text: str.keyNote; fontSize: 12; color: ghMuted; maxLines: 3 }
+              if notice != "" { Text { font: mono; text: notice; fontSize: 11; color: ghGreen; maxLines: 2 } }
+            }
+          }
         }
       }
     }

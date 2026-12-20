@@ -1,18 +1,22 @@
 # Whale Workbench
 
-A self-contained pixel home page for the coding agents already installed on the phone.
+A self-contained pixel workbench for the coding agents already installed on the phone.
 
-The face reads `android.agents`, shows the crew, and can ask or open the selected agent. A short `ps` listing marks which crew members are running. The whale-girl frames are the original pixel sheets, nearest-neighbor scaled and embedded in `face.owl`. Nothing is downloaded, and the face does not control the phone or store keys.
+The face keeps the original deep-sea pixel shell: the header, view tabs, whale-girl stage, crew cards, and settings tabs. `android.agents` supplies the crew. A short `ps` listing marks which crew members are running. The whale-girl frames are the original pixel sheets, nearest-neighbor scaled and embedded in `face.owl`. Nothing is downloaded, and the face does not control the phone or store keys.
 
 ## Use
 
 1. Install the face from the store.
-2. If no agent is installed, tap **agents** to open the launcher's agent settings.
-3. Tap a crew member to select it, then type a question and tap **send**.
+2. Use the tabs: **Chat**, **Work**, **Apps**, **Desktop**, **Crew**, and **Settings**.
+3. On Chat, tap a crew member, type a question, and tap **Send**. The reply opens in that agent.
 4. Tap **open** on a crew row to open that agent.
 5. Tap the whale-girl to poke, or long-press to tickle.
+6. Settings has three tabs:
+   - **Runtime** lists installed agents and can open or ask one.
+   - **API** keeps local model notes: route, name, URL, protocol, model, context, and max output. Keys stay with the agent.
+   - **Advanced** opens agent settings, appearance, and the home folder.
 
-The page still shows the clock, battery, and whale-girl when no agent is installed.
+Crew limits on the Crew tab are saved on this face only.
 
 ## Packages
 
