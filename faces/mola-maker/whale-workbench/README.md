@@ -2,9 +2,13 @@
 
 A self-contained pixel workbench for the coding agents already installed on the phone.
 
-The face keeps the original deep-sea shell: gradient background, header, rounded action buttons, view tabs, whale-girl stage, crew cards, and settings tabs. `android.agents` supplies the crew. A short `ps` listing marks which crew members are running. The whale-girl frames are the original pixel sheets, nearest-neighbor scaled and embedded in `face.owl`. Nothing is downloaded, and the face does not control the phone or store keys.
+The face keeps the original deep-sea shell: gradient background, header, rounded action buttons, view tabs, whale-girl stage, crew cards, and settings tabs. `android.agents` supplies the crew. A short `ps` listing marks which crew members are running. The whale-girl frames are the original pixel sheets, nearest-neighbor scaled and embedded in `face.owl`. The face does not control the phone or store keys.
 
-The original face drew most labels in Zpix. That font is not embedded here: the TrueType file is over the 2 MB asset limit, and the Zpix license does not allow redistributing or subsetting the font in this store package. Labels that the original drew in the pixel font use the launcher text styles instead. Kickers and status marks stay in mono, as in the original.
+Labels use the original Zpix pixel font, loaded by URL from the v3.1.11 release:
+
+`https://github.com/SolidZORO/zpix-pixel-font/releases/download/v3.1.11/zpix.ttf`
+
+The font file is not stored in this folder. Kickers and status marks stay in mono, as in the original face. The tab row keeps the original button size and scrolls, so Settings stays reachable on a narrow phone.
 
 ## Use
 
@@ -34,4 +38,4 @@ UI text lives in `strings`. English is the default. Chinese is included as `zh`.
 
 ## License
 
-The face code and this README are MIT. The embedded whale-girl pixel frames are the original character art and are not relicensed by this face. Zpix is not included.
+The face code and this README are MIT. The embedded whale-girl pixel frames are the original character art and are not relicensed by this face. Zpix is loaded from its upstream release and is not relicensed by this face.

@@ -1,12 +1,12 @@
 face "whale-workbench" {
   // A self-contained pixel workbench for the coding agents already on the phone.
   // android.agents supplies the crew; a short process list shows who is running.
-  // Nothing is downloaded, and the face does not control the phone or store keys.
+  // The pixel font is loaded from its release URL. The face does not control the phone or store keys.
 
   meta {
     owl: 30
     description: "A pixel whale workbench: chat with installed agents, watch the crew, and keep local runtime and model settings"
-    version: "1.4"
+    version: "1.5"
     license: "MIT"
     category: "dev"
   }
@@ -313,6 +313,7 @@ face "whale-workbench" {
   source ps = cmd("ps -eo pid=,pcpu=,comm=,args= --sort=-pcpu 2>/dev/null") every 15s
   source monitor = cmd("command -v btop >/dev/null 2>&1 && printf btop || printf top") every 60s
 
+  let pixelFont = "https://github.com/SolidZORO/zpix-pixel-font/releases/download/v3.1.11/zpix.ttf"
   let ghBlue = #58A6FF
   let ghGreen = #3FB950
   let ghText = #E6EDF3
@@ -427,7 +428,7 @@ face "whale-workbench" {
         justify: center
         gap: 6
         if selected { Text { font: mono; text: "›"; fontSize: 12; color: tint } }
-        Text { text: text; style: small; bold: selected || solid; color: disabled ? ghMuted : tone == "secondary" || tone == "ghost" ? ghText : tint; align: center; minLines: 1; maxLines: 2 }
+        Text { font: pixelFont; text: text; style: small; bold: selected || solid; color: disabled ? ghMuted : tone == "secondary" || tone == "ghost" ? ghText : tint; align: center; minLines: 1; maxLines: 2 }
       }
     }
   }
@@ -438,8 +439,8 @@ face "whale-workbench" {
       gap: 3
       padding: [4, 2]
       Text { font: mono; text: kicker; fontSize: 10; color: ghGreen; letterSpacing: 1.2 }
-      Text { text: title; style: title; color: ghText }
-      if detail != "" { Text { text: detail; style: small; color: ghMuted; maxLines: 3 } }
+      Text { font: pixelFont; text: title; style: title; color: ghText }
+      if detail != "" { Text { font: pixelFont; text: detail; style: small; color: ghMuted; maxLines: 3 } }
     }
   }
 
@@ -448,8 +449,8 @@ face "whale-workbench" {
       weight: 1
       gap: 1
       align: center
-      Text { text: value; style: title; color: tint; maxLines: 1 }
-      Text { text: label; style: label; color: ghMuted; align: center }
+      Text { font: pixelFont; text: value; style: title; color: tint; maxLines: 1 }
+      Text { font: pixelFont; text: label; style: label; color: ghMuted; align: center }
     }
   }
 
@@ -482,6 +483,15 @@ face "whale-workbench" {
         let by = floor((hash(i, 8) * height - time * (3 + i % 3) + height * 2) % height / 4) * 4
         text(i % 3 == 0 ? "+" : ".", bx, by, size: 9, font: mono, color: alpha(ghCyan, 0.10 + 0.15 * abs(sin(time + i))))
       }
+      for i in range(4) {
+        let y = floor((height * 0.82 + i * 7) / 4) * 4
+        for k in range(32) {
+          let wy = y + floor(sin(time * 1.1 + k * 0.7 + i) * 1.5) * 2
+          if (k + i) % 2 == 0 {
+            rect(floor(k * width / 32), wy, ceil(width / 32) + 1, 1, fill: alpha(ghBlue, 0.16 - i * 0.025))
+          }
+        }
+      }
       rect(8, 8, 24, 2, fill: pixelBorder)
       rect(8, 8, 2, 24, fill: pixelBorder)
       rect(width - 32, 8, 24, 2, fill: pixelBorder)
@@ -496,6 +506,7 @@ face "whale-workbench" {
       let starts = scan(spec.frames, (sum, f) => sum + f.ms, 0)
       let frame = max(0, count(starts, start => start <= tick) - 1)
       let art = spec.frames[frame].i
+      rect(ox + 18 * p, oy + 60 * p, 35 * p, 2 * p, fill: alpha(#0D1117, 0.55))
       let dx = ox + spec.x * p
       let dy = oy + spec.y * p
       let sheetW = spec.cols * fw
@@ -522,6 +533,11 @@ face "whale-workbench" {
       else if spec.id == "poke-right" { clip(dx, dy, fw, fh) { image(pokeRightSheet, dx - art * fw, dy, sheetW, fh) } }
       else if spec.id == "tickle" { clip(dx, dy, fw, fh) { image(tickleSheet, dx - art * fw, dy, sheetW, fh) } }
       else if spec.id == "drag" { clip(dx, dy, fw, fh) { image(dragSheet, dx - art * fw, dy, sheetW, fh) } }
+      if mood == "work" {
+        for i in range(3) {
+          rect(width / 2 + 44 + i * 10, 20 - floor(abs(sin(time * 2 + i * 0.5)) * 2) * 2, 4, 4, fill: alpha(ghBlue, 0.35 + i * 0.2))
+        }
+      }
     }
   }
 
@@ -541,7 +557,7 @@ face "whale-workbench" {
         Text { font: mono; text: str.crewCount(runningN, len(crew)); fontSize: 9; color: runningN > 0 ? ghGreen : ghMuted }
       }
       if len(crew) == 0 {
-        Text { text: str.crewEmpty; style: small; color: ghMuted; maxLines: 2 }
+        Text { font: pixelFont; text: str.crewEmpty; style: small; color: ghMuted; maxLines: 2 }
       } else {
         Row {
           fill: width
@@ -564,7 +580,7 @@ face "whale-workbench" {
                 Column {
                   weight: 1
                   gap: 2
-                  Text { text: c.name; style: small; color: ghText; maxLines: 2 }
+                  Text { font: pixelFont; text: c.name; style: small; color: ghText; maxLines: 2 }
                   Text { font: mono; text: c.running ? "RUNNING" : "IDLE"; fontSize: 9; color: c.running ? ghGreen : ghMuted }
                 }
               }
@@ -584,7 +600,7 @@ face "whale-workbench" {
       background: pixelPanelAlt
       border: 1
       borderColor: pixelBorder
-      Input {
+      Input { font: pixelFont;
         fill: width
         text: draft
         underline: false
@@ -628,7 +644,7 @@ face "whale-workbench" {
         }
         Box { onTap: { launcher("agents"); haptic("light") }; ActionButton { text: str.manage; tone: "ghost"; compact: true } }
       }
-      if notice != "" { Text { text: notice; style: small; color: ghGreen; maxLines: 2 } }
+      if notice != "" { Text { font: pixelFont; text: notice; style: small; color: ghGreen; maxLines: 2 } }
     }
   }
 
@@ -650,15 +666,15 @@ face "whale-workbench" {
         Column {
           weight: 1
           gap: 0
-          Text { text: str.title; style: title; color: ghText; maxLines: 1 }
+          Text { font: pixelFont; text: str.title; style: title; color: ghText; maxLines: 1 }
           Row {
             gap: 6
             align: center
             Text { font: mono; text: "■"; fontSize: 9; color: runningN > 0 ? ghGreen : ghMuted }
-            Text { text: "${fmtTime(now, "HH:mm")} · ${moodText} · ${str.connected(runningN)}"; style: small; color: ghMuted; maxLines: 1 }
+            Text { font: pixelFont; text: "${fmtTime(now, "HH:mm")} · ${moodText} · ${str.connected(runningN)}"; style: small; color: ghMuted; maxLines: 1 }
           }
         }
-        Text { text: str.battery(bat.level ?? 0); style: small; color: bat.charging == true ? ghGreen : ghMuted }
+        Text { font: pixelFont; text: str.battery(bat.level ?? 0); style: small; color: bat.charging == true ? ghGreen : ghMuted }
       }
 
       Row {
@@ -685,8 +701,8 @@ face "whale-workbench" {
           Column {
             padding: [10, 12]
             gap: 2
-            Text { text: "${str.stateKicker} ${moodText}"; style: label; color: moodColor }
-            if reaction != "" { Text { text: reaction == "tickle" ? str.tickle : str.poke; style: small; color: ghBlue } }
+            Text { font: pixelFont; text: "${str.stateKicker} ${moodText}"; style: label; color: moodColor }
+            if reaction != "" { Text { font: pixelFont; text: reaction == "tickle" ? str.tickle : str.poke; style: small; color: ghBlue } }
           }
         }
         AgentCrew { }
@@ -700,8 +716,8 @@ face "whale-workbench" {
               align: center
               gap: 6
               padding: 12
-              Text { text: str.chatEmpty; style: body; color: ghText; align: center }
-              Text { text: str.chatHint; style: small; color: ghMuted; align: center; maxLines: 3 }
+              Text { font: pixelFont; text: str.chatEmpty; style: body; color: ghText; align: center }
+              Text { font: pixelFont; text: str.chatHint; style: small; color: ghMuted; align: center; maxLines: 3 }
             }
           }
           for n in notes key n.text {
@@ -712,8 +728,8 @@ face "whale-workbench" {
               background: pixelPanel
               border: 1
               borderColor: pixelBorder
-              Text { text: n.who; style: label; color: ghBlue }
-              Text { text: n.text; style: small; color: ghText; maxLines: 4 }
+              Text { font: pixelFont; text: n.who; style: label; color: ghBlue }
+              Text { font: pixelFont; text: n.text; style: small; color: ghText; maxLines: 4 }
             }
           }
         }
@@ -735,8 +751,8 @@ face "whale-workbench" {
             Column {
               padding: [12, 12]
               gap: 2
-              Text { text: str.stateKicker; style: label; color: ghMuted }
-              Text { text: moodText; style: title; color: moodColor }
+              Text { font: pixelFont; text: str.stateKicker; style: label; color: ghMuted }
+              Text { font: pixelFont; text: moodText; style: title; color: moodColor }
             }
           }
           AgentCrew { }
@@ -754,13 +770,13 @@ face "whale-workbench" {
             gap: 6
             padding: [10, 12]
             background: pixelPanel
-            Text { text: str.log; style: small; color: ghMuted }
-            if len(logRows) == 0 { Text { text: str.logEmpty; style: small; color: ghMuted } }
+            Text { font: pixelFont; text: str.log; style: small; color: ghMuted }
+            if len(logRows) == 0 { Text { font: pixelFont; text: str.logEmpty; style: small; color: ghMuted } }
             for c in logRows key c.bin {
               Row {
                 gap: 8
                 Text { font: mono; text: "■"; fontSize: 9; color: ghGreen }
-                Text { text: "${c.bin}  ${fixed(c.cpu, 1)}%  ${str.running}"; style: small; color: ghText; maxLines: 1 }
+                Text { font: pixelFont; text: "${c.bin}  ${fixed(c.cpu, 1)}%  ${str.running}"; style: small; color: ghText; maxLines: 1 }
               }
             }
           }
@@ -779,7 +795,7 @@ face "whale-workbench" {
             border: 1
             borderColor: pixelBorder
             Text { font: mono; text: "DEVICE"; fontSize: 9; color: ghMuted; weight: 1 }
-            Text { text: str.deviceLine(dev.model ?? "Android", bat.level ?? 0); style: small; color: ghText }
+            Text { font: pixelFont; text: str.deviceLine(dev.model ?? "Android", bat.level ?? 0); style: small; color: ghText }
           }
           Row {
             fill: width
@@ -803,20 +819,20 @@ face "whale-workbench" {
             align: center
             Column {
               weight: 1
-              Text { text: media.available == false ? str.mediaNeed : (media.title == null || media.title == "" ? str.mediaIdle : media.title); style: small; color: ghText; maxLines: 1 }
+              Text { font: pixelFont; text: media.available == false ? str.mediaNeed : (media.title == null || media.title == "" ? str.mediaIdle : media.title); style: small; color: ghText; maxLines: 1 }
               Text { font: mono; text: media.artist ?? "ANDROID MEDIA"; fontSize: 11; color: ghMuted; maxLines: 1 }
             }
             Box { onTap: { haptic("light"); media("previous") }; ActionButton { text: "|◀"; tone: "ghost"; compact: true } }
             Box { onTap: { haptic("light"); media("toggle") }; ActionButton { text: media.playing ? "||" : "▶"; tone: "success"; compact: true } }
             Box { onTap: { haptic("light"); media("next") }; ActionButton { text: "▶|"; tone: "ghost"; compact: true } }
           }
-          Input { fill: width; text: appQuery; placeholder: str.appSearch; underline: false; background: pixelPanel; onChange: appQuery = value }
+          Input { font: pixelFont; fill: width; text: appQuery; placeholder: str.appSearch; underline: false; background: pixelPanel; onChange: appQuery = value }
           Column {
             weight: 1
             fill: width
             gap: 5
             scroll: true
-            if len(appHits) == 0 { Text { text: str.appEmpty; style: small; color: ghMuted; padding: 12; align: center } }
+            if len(appHits) == 0 { Text { font: pixelFont; text: str.appEmpty; style: small; color: ghMuted; padding: 12; align: center } }
             for a in appHits key a.key {
               Row {
                 fill: width
@@ -830,8 +846,8 @@ face "whale-workbench" {
                 Image { src: a.icon; size: 28; visible: a.icon != null }
                 Column {
                   weight: 1
-                  Text { text: a.name; style: body; color: ghText; maxLines: 1 }
-                  Text { text: a.package ?? "APP"; style: label; color: ghMuted; maxLines: 1 }
+                  Text { font: pixelFont; text: a.name; style: body; color: ghText; maxLines: 1 }
+                  Text { font: pixelFont; text: a.package ?? "APP"; style: label; color: ghMuted; maxLines: 1 }
                 }
                 Text { font: mono; text: "run >"; fontSize: 11; color: ghBlue }
               }
@@ -866,8 +882,8 @@ face "whale-workbench" {
             border: 1
             borderColor: pixelBorder
             Text { font: mono; text: "$ exec --terminal"; fontSize: 11; color: ghGreen }
-            Text { text: str.customCmd; style: body; color: ghText }
-            Input { fill: width; text: desktopCommand; placeholder: str.cmdHint; underline: false; background: #0D1117; onChange: desktopCommand = value }
+            Text { font: pixelFont; text: str.customCmd; style: body; color: ghText }
+            Input { font: pixelFont; fill: width; text: desktopCommand; placeholder: str.cmdHint; underline: false; background: #0D1117; onChange: desktopCommand = value }
             Box {
               onTap: { if trim(desktopCommand) != "" { terminal("${sh(trim(desktopCommand))}", "WHALE // COMMAND"); haptic("light") } }
               ActionButton { text: str.runTerm; tone: "success"; disabled: trim(desktopCommand) == "" }
@@ -894,14 +910,14 @@ face "whale-workbench" {
               Text { font: mono; text: str.budget; fontSize: 10; color: ghGreen; weight: 1 }
               Text { font: mono; text: str.coresMem(sys.cpu.cores ?? "?", memoryTotal); fontSize: 9; color: ghMuted }
             }
-            Text { text: str.recommend(recommendedAgents); style: small; color: ghText }
+            Text { font: pixelFont; text: str.recommend(recommendedAgents); style: small; color: ghText }
             Row {
               fill: width
               align: center
-              Text { text: modes.saver ? str.saverHint : str.budgetHint; style: small; color: modes.saver ? yellow : ghMuted; weight: 1 }
+              Text { font: pixelFont; text: modes.saver ? str.saverHint : str.budgetHint; style: small; color: modes.saver ? yellow : ghMuted; weight: 1 }
               Text { font: mono; text: str.adopt(recommendedAgents); fontSize: 11; color: ghBlue; onTap: { crewActive = "${recommendedAgents}"; haptic("light") } }
             }
-            if num(crewActive) > recommendedAgents { Text { text: str.overBudget; style: small; color: yellow; maxLines: 2 } }
+            if num(crewActive) > recommendedAgents { Text { font: pixelFont; text: str.overBudget; style: small; color: yellow; maxLines: 2 } }
           }
           Row {
             fill: width
@@ -912,20 +928,20 @@ face "whale-workbench" {
             borderColor: pixelBorder
             Column {
               weight: 1
-              Text { text: str.maxDepth; style: small; color: ghMuted }
-              Input { text: crewDepth; onChange: crewDepth = trim(value) }
+              Text { font: pixelFont; text: str.maxDepth; style: small; color: ghMuted }
+              Input { font: pixelFont; text: crewDepth; onChange: crewDepth = trim(value) }
             }
             Column {
               weight: 1
-              Text { text: str.maxActive; style: small; color: ghMuted }
-              Input { text: crewActive; onChange: crewActive = trim(value) }
+              Text { font: pixelFont; text: str.maxActive; style: small; color: ghMuted }
+              Input { font: pixelFont; text: crewActive; onChange: crewActive = trim(value) }
             }
           }
           Row {
             fill: width
             padding: [8, 10]
             background: pixelPanel
-            Text { text: str.restrict; style: small; color: ghText; weight: 1 }
+            Text { font: pixelFont; text: str.restrict; style: small; color: ghText; weight: 1 }
             Text { font: mono; text: crewRestrict ? str.on : str.off; fontSize: 12; color: crewRestrict ? ghGreen : ghMuted; onTap: crewRestrict = !crewRestrict }
           }
           Box { onTap: { notice = str.savedCrew; haptic("light") }; ActionButton { text: str.saveCrew; tone: "success" } }
@@ -950,13 +966,13 @@ face "whale-workbench" {
               Image { src: c.icon; size: 28; visible: c.icon != null }
               Column {
                 weight: 1
-                Text { text: c.name; style: body; color: ghText; maxLines: 1 }
-                Text { text: "${c.role} · ${c.running ? str.running : str.idle}"; style: label; color: c.running ? ghGreen : ghMuted }
+                Text { font: pixelFont; text: c.name; style: body; color: ghText; maxLines: 1 }
+                Text { font: pixelFont; text: "${c.role} · ${c.running ? str.running : str.idle}"; style: label; color: c.running ? ghGreen : ghMuted }
               }
-              Text { text: str.open; style: small; color: ghBlue; onTap: open(c.key) }
+              Text { font: pixelFont; text: str.open; style: small; color: ghBlue; onTap: open(c.key) }
             }
           }
-          if notice != "" { Text { text: notice; style: small; color: ghGreen; maxLines: 2 } }
+          if notice != "" { Text { font: pixelFont; text: notice; style: small; color: ghGreen; maxLines: 2 } }
         }
       } else {
         Column {
@@ -985,11 +1001,11 @@ face "whale-workbench" {
                 Text { font: mono; text: str.runtimeHead; fontSize: 10; color: ghCyan; weight: 1 }
                 Text { font: mono; text: "${len(crew)} CLI"; fontSize: 9; color: ghGreen }
               }
-              Text { text: str.runtimeHint; style: small; color: ghText; maxLines: 3 }
+              Text { font: pixelFont; text: str.runtimeHint; style: small; color: ghText; maxLines: 3 }
               Box { onTap: { haptic("light"); refresh() }; ActionButton { text: str.redetect; tone: "primary"; compact: true } }
             }
-            Input { fill: width; text: backendQuery; placeholder: str.searchBackend; underline: false; background: pixelPanel; onChange: backendQuery = value }
-            if len(backends) == 0 { Text { text: str.noBackend; style: small; color: ghMuted; padding: 8 } }
+            Input { font: pixelFont; fill: width; text: backendQuery; placeholder: str.searchBackend; underline: false; background: pixelPanel; onChange: backendQuery = value }
+            if len(backends) == 0 { Text { font: pixelFont; text: str.noBackend; style: small; color: ghMuted; padding: 8 } }
             for c in backends key c.bin {
               Column {
                 fill: width
@@ -1005,7 +1021,7 @@ face "whale-workbench" {
                   Image { src: c.icon; size: 28; visible: c.icon != null }
                   Column {
                     weight: 1
-                    Text { text: c.name; style: body; color: ghText; maxLines: 1 }
+                    Text { font: pixelFont; text: c.name; style: body; color: ghText; maxLines: 1 }
                     Text { font: mono; text: "${c.bin} · ${c.running ? str.running : str.idle}"; fontSize: 9; color: c.running ? ghGreen : ghMuted }
                   }
                 }
@@ -1026,8 +1042,8 @@ face "whale-workbench" {
               border: 1
               borderColor: pixelBorder
               Text { font: mono; text: str.advPath; fontSize: 11; color: ghCyan }
-              Text { text: str.advTitle; style: body; color: ghText }
-              Text { text: str.advDetail; style: small; color: ghMuted; maxLines: 4 }
+              Text { font: pixelFont; text: str.advTitle; style: body; color: ghText }
+              Text { font: pixelFont; text: str.advDetail; style: small; color: ghMuted; maxLines: 4 }
               Box { onTap: { haptic("light"); launcher("agents") }; ActionButton { text: str.openAgents; tone: "primary" } }
               Box { onTap: { haptic("light"); launcher("style") }; ActionButton { text: str.openStyle } }
               Box { onTap: { haptic("light"); run("omarchy-files ~") }; ActionButton { text: str.openHome } }
@@ -1055,7 +1071,7 @@ face "whale-workbench" {
                 }
                 Column {
                   weight: 1
-                  Text { text: p.displayName; style: body; color: ghText; maxLines: 1 }
+                  Text { font: pixelFont; text: p.displayName; style: body; color: ghText; maxLines: 1 }
                   Text { font: mono; text: "${p.route} · ${p.model}"; fontSize: 9; color: ghMuted; maxLines: 1 }
                 }
                 Text { font: mono; text: str.keyMark; fontSize: 9; color: ghMuted }
@@ -1070,22 +1086,22 @@ face "whale-workbench" {
               border: 1
               borderColor: ghBlue
               Text { font: mono; text: "01 // PROVIDER"; fontSize: 10; color: ghBlue }
-              Input { fill: width; text: providerRoute; placeholder: str.routePh; onChange: providerRoute = trim(value) }
-              Input { fill: width; text: providerName; placeholder: str.namePh; onChange: providerName = value }
-              Input { fill: width; text: providerUrl; placeholder: str.urlPh; onChange: providerUrl = trim(value) }
+              Input { font: pixelFont; fill: width; text: providerRoute; placeholder: str.routePh; onChange: providerRoute = trim(value) }
+              Input { font: pixelFont; fill: width; text: providerName; placeholder: str.namePh; onChange: providerName = value }
+              Input { font: pixelFont; fill: width; text: providerUrl; placeholder: str.urlPh; onChange: providerUrl = trim(value) }
               Row {
                 fill: width
                 align: center
-                Text { text: str.protocol; style: small; color: ghMuted; weight: 1 }
+                Text { font: pixelFont; text: str.protocol; style: small; color: ghMuted; weight: 1 }
                 Text { font: mono; text: providerApi; fontSize: 10; color: ghCyan; onTap: providerApi = providerApi == "openai-completions" ? "openai-responses" : providerApi == "openai-responses" ? "anthropic-messages" : "openai-completions" }
               }
               Text { font: mono; text: "02 // MODEL"; fontSize: 10; color: ghBlue }
-              Input { fill: width; text: providerModel; placeholder: str.modelPh; onChange: providerModel = trim(value) }
+              Input { font: pixelFont; fill: width; text: providerModel; placeholder: str.modelPh; onChange: providerModel = trim(value) }
               Row {
                 fill: width
                 gap: 6
-                Input { text: providerContext; placeholder: str.contextPh; weight: 1; onChange: providerContext = trim(value) }
-                Input { text: providerMaxTokens; placeholder: str.maxPh; weight: 1; onChange: providerMaxTokens = trim(value) }
+                Input { font: pixelFont; text: providerContext; placeholder: str.contextPh; weight: 1; onChange: providerContext = trim(value) }
+                Input { font: pixelFont; text: providerMaxTokens; placeholder: str.maxPh; weight: 1; onChange: providerMaxTokens = trim(value) }
               }
               Box {
                 onTap: {
@@ -1100,8 +1116,8 @@ face "whale-workbench" {
                 ActionButton { text: str.saveProvider; tone: "success" }
               }
               Text { font: mono; text: "03 // API KEY"; fontSize: 10; color: ghBlue }
-              Text { text: str.keyNote; style: small; color: ghMuted; maxLines: 3 }
-              if notice != "" { Text { text: notice; style: small; color: ghGreen; maxLines: 2 } }
+              Text { font: pixelFont; text: str.keyNote; style: small; color: ghMuted; maxLines: 3 }
+              if notice != "" { Text { font: pixelFont; text: notice; style: small; color: ghGreen; maxLines: 2 } }
             }
           }
         }
