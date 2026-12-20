@@ -4,16 +4,17 @@ face "whale-workbench" {
   // Nothing is downloaded, and the face does not control the phone or store keys.
 
   meta {
-    owl: 24
+    owl: 30
     description: "A pixel whale workbench: chat with installed agents, watch the crew, and keep local runtime and model settings"
-    version: "1.3"
+    version: "1.4"
     license: "MIT"
     category: "dev"
   }
 
+  page: -3
   padding: 0
-  background: #06101C
-  fps: modes.saver == true ? 4 : 8
+  background: linear(0, 0, 0, 1, [#07111F, #06101C, #020810])
+  fps: reaction != "" ? 24 : modes.saver ? 5 : keyboardOpen ? 2 : 12
   requires { pacman: ["procps-ng"] }
 
   asset idleSheet = base64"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"
@@ -317,8 +318,8 @@ face "whale-workbench" {
   let ghText = #E6EDF3
   let ghMuted = #8B949E
   let ghCyan = #39C5CF
-  let pixelPanel = #101B29
-  let pixelPanelAlt = #081321
+  let pixelPanel = #101B29E8
+  let pixelPanelAlt = #081321F2
   let pixelBorder = #294156
   let installed = ag.installed ?? []
   let agent = find(installed, a => a.bin == pick) ?? ag.default ?? first(installed)
@@ -352,7 +353,12 @@ face "whale-workbench" {
   let memoryTotal = round((sys.memory.total ?? 0) / 1073741824)
   let reaction = touchNow > 0 && now >= touchNow && now - touchNow < 2.11 ? touchKind : ""
   let animation = reaction != "" ? reaction : modes.saver == true ? "sleeping" : runningN >= 3 ? "building" : runningN >= 1 ? "typing" : "idle"
-  let shortScreen = (tileHeight ?? 844) < 700
+  let keyboardOpen = screenInset >= 120
+  let shortScreen = ((tileHeight ?? 900) - screenInset) < 700
+  let wideScreen = (tileWidth ?? 400) >= 700
+  let compactWidth = (tileWidth ?? 400) < 380
+  let contentMaxWidth = wideScreen ? 1120 : (tileWidth ?? 400)
+  let sidePadding = compactWidth ? 10 : wideScreen ? 24 : 16
 
   let spec = animation == "thinking" ? {id: "thinking", w: 55, h: 60, x: 12, y: 1, cols: 16, total: 3400, frames: [{i: 0, ms: 220}, {i: 1, ms: 220}, {i: 2, ms: 260}, {i: 3, ms: 260}, {i: 4, ms: 260}, {i: 5, ms: 300}, {i: 6, ms: 170}, {i: 7, ms: 170}, {i: 8, ms: 170}, {i: 6, ms: 170}, {i: 9, ms: 170}, {i: 10, ms: 170}, {i: 11, ms: 90}, {i: 12, ms: 110}, {i: 13, ms: 200}, {i: 14, ms: 200}, {i: 15, ms: 260}]} :
     animation == "building" ? {id: "building", w: 63, h: 59, x: 0, y: 2, cols: 24, total: 2520, frames: [{i: 0, ms: 130}, {i: 1, ms: 100}, {i: 2, ms: 80}, {i: 3, ms: 90}, {i: 4, ms: 100}, {i: 5, ms: 120}, {i: 6, ms: 90}, {i: 7, ms: 130}, {i: 8, ms: 130}, {i: 9, ms: 100}, {i: 10, ms: 80}, {i: 11, ms: 90}, {i: 12, ms: 100}, {i: 13, ms: 120}, {i: 14, ms: 90}, {i: 15, ms: 130}, {i: 16, ms: 130}, {i: 17, ms: 100}, {i: 18, ms: 80}, {i: 19, ms: 90}, {i: 20, ms: 100}, {i: 21, ms: 120}, {i: 22, ms: 90}, {i: 23, ms: 130}]} :
@@ -400,39 +406,40 @@ face "whale-workbench" {
         }
       }
       rect(0, height - 5, width, 5, fill: #02060B)
-      rect(0, 0, width, height, fill: linear(0, 0, 0, height, [alpha(#020711, 0.38), alpha(#020711, 0.18), alpha(#020711, 0.72)]))
     }
   }
 
-  component ActionButton(label, tone = "secondary", selected = false, compact = false, disabled = false) {
+  component ActionButton(text, tone = "secondary", selected = false, compact = false, disabled = false) {
     let tint = tone == "primary" ? ghBlue : tone == "success" ? ghGreen : tone == "danger" ? red : tone == "warning" ? yellow : tone == "info" ? ghCyan : ghMuted
     let solid = tone == "primary" || tone == "success" || tone == "danger" || tone == "warning"
     Box {
-      padding: compact ? [10, 8] : [12, 10]
+      padding: compact ? [15, 12] : [16, 14]
       background: disabled ? alpha(pixelPanel, 0.45) : selected ? alpha(tint, 0.25) : solid ? alpha(tint, tone == "danger" ? 0.15 : 0.19) : tone == "ghost" ? transparent : alpha(pixelPanelAlt, 0.94)
       border: tone == "ghost" && !selected ? 0 : 1
       borderColor: disabled ? alpha(pixelBorder, 0.55) : selected || solid ? alpha(tint, 0.85) : tone == "ghost" ? transparent : pixelBorder
-      radius: 0
+      radius: 8 * corners
       clip: true
       opacity: disabled ? 0.48 : 1
+      animate background: tween(180ms, "ease")
+      animate opacity: tween(120ms, "ease")
       Row {
         align: center
         justify: center
         gap: 6
         if selected { Text { font: mono; text: "›"; fontSize: 12; color: tint } }
-        Text { font: mono; text: label; fontSize: 12; bold: selected || solid; color: disabled ? ghMuted : tone == "secondary" || tone == "ghost" ? ghText : tint; align: center; maxLines: 2 }
+        Text { text: text; style: small; bold: selected || solid; color: disabled ? ghMuted : tone == "secondary" || tone == "ghost" ? ghText : tint; align: center; minLines: 1; maxLines: 2 }
       }
     }
   }
 
-  component SectionTitle(kicker, heading, detail = "") {
+  component SectionTitle(kicker, title, detail = "") {
     Column {
       fill: width
       gap: 3
       padding: [4, 2]
-      Text { font: mono; text: kicker; fontSize: 10; color: ghGreen }
-      Text { font: mono; text: heading; fontSize: 16; color: ghText }
-      if detail != "" { Text { font: mono; text: detail; fontSize: 11; color: ghMuted; maxLines: 3 } }
+      Text { font: mono; text: kicker; fontSize: 10; color: ghGreen; letterSpacing: 1.2 }
+      Text { text: title; style: title; color: ghText }
+      if detail != "" { Text { text: detail; style: small; color: ghMuted; maxLines: 3 } }
     }
   }
 
@@ -441,8 +448,8 @@ face "whale-workbench" {
       weight: 1
       gap: 1
       align: center
-      Text { font: mono; text: value; fontSize: 16; color: tint; maxLines: 1 }
-      Text { font: mono; text: label; fontSize: 10; color: ghMuted; align: center }
+      Text { text: value; style: title; color: tint; maxLines: 1 }
+      Text { text: label; style: label; color: ghMuted; align: center }
     }
   }
 
@@ -480,7 +487,7 @@ face "whale-workbench" {
       rect(width - 32, 8, 24, 2, fill: pixelBorder)
       rect(width - 10, 8, 2, 24, fill: pixelBorder)
 
-      let p = clamp(floor(min((width - 24) / 69, (height - 24) / 66)), 2, 4)
+      let p = clamp(floor(min((width - 24) / 69, (height - 24) / 66)), 2, 6)
       let ox = (width - 69 * p) / 2
       let oy = (height - 66 * p) / 2
       let fw = spec.w * p
@@ -523,9 +530,10 @@ face "whale-workbench" {
       fill: width
       gap: 7
       padding: [10, 11]
-      background: pixelPanelAlt
+      background: alpha(pixelPanelAlt, 0.94)
       border: 1
       borderColor: runningN > 0 ? alpha(ghBlue, 0.58) : pixelBorder
+      radius: 8 * corners
       Row {
         fill: width
         align: center
@@ -533,7 +541,7 @@ face "whale-workbench" {
         Text { font: mono; text: str.crewCount(runningN, len(crew)); fontSize: 9; color: runningN > 0 ? ghGreen : ghMuted }
       }
       if len(crew) == 0 {
-        Text { font: mono; text: str.crewEmpty; fontSize: 12; color: ghMuted; maxLines: 2 }
+        Text { text: str.crewEmpty; style: small; color: ghMuted; maxLines: 2 }
       } else {
         Row {
           fill: width
@@ -541,12 +549,13 @@ face "whale-workbench" {
           gap: 8
           for c in crew.take(8) key c.bin {
             Column {
-              width: (tileWidth ?? 390) < 420 ? 132 : 156
+              width: 166
               gap: 5
               padding: 8
-              background: pixelPanel
+              background: alpha(pixelPanel, 0.9)
               border: 1
               borderColor: agent != null && c.bin == agent.bin ? ghBlue : pixelBorder
+              radius: 8 * corners
               onTap: { pick = c.bin; activeCrew = c.bin; notice = ""; haptic("light") }
               Row {
                 gap: 8
@@ -555,11 +564,11 @@ face "whale-workbench" {
                 Column {
                   weight: 1
                   gap: 2
-                  Text { font: mono; text: c.name; fontSize: 12; color: ghText; maxLines: 2 }
+                  Text { text: c.name; style: small; color: ghText; maxLines: 2 }
                   Text { font: mono; text: c.running ? "RUNNING" : "IDLE"; fontSize: 9; color: c.running ? ghGreen : ghMuted }
                 }
               }
-              Text { font: mono; text: "${c.role} · ${c.bin}"; fontSize: 9; color: ghMuted; maxLines: 1 }
+              Text { font: mono; text: "${c.role} · ${c.bin}"; fontSize: 8; color: ghMuted; maxLines: 1 }
             }
           }
         }
@@ -615,11 +624,11 @@ face "whale-workbench" {
               haptic("light")
             }
           }
-          ActionButton { label: str.send; tone: "primary" }
+          ActionButton { text: str.send; tone: "primary" }
         }
-        Box { onTap: { launcher("agents"); haptic("light") }; ActionButton { label: str.manage; tone: "ghost"; compact: true } }
+        Box { onTap: { launcher("agents"); haptic("light") }; ActionButton { text: str.manage; tone: "ghost"; compact: true } }
       }
-      if notice != "" { Text { font: mono; text: notice; fontSize: 11; color: ghGreen; maxLines: 2 } }
+      if notice != "" { Text { text: notice; style: small; color: ghGreen; maxLines: 2 } }
     }
   }
 
@@ -627,45 +636,47 @@ face "whale-workbench" {
     fill: true
     align: center
     DeepSeaBackground { }
+    Box { fill: true; background: linear(0, 0, 0, 1, [alpha(#020711, 0.38), alpha(#020711, 0.18), alpha(#020711, 0.72)]) }
     Column {
-      fill: true
-      gap: 8
-      padding: [12, 10, 12, 8]
+      width: contentMaxWidth
+      fill: height
+      gap: compactWidth || keyboardOpen ? 7 : 10
+      padding: [sidePadding, keyboardOpen ? 8 : 14, sidePadding, 0]
 
       Row {
         fill: width
         align: center
-        gap: 8
+        gap: 9
         Column {
           weight: 1
-          gap: 1
-          Text { font: mono; text: str.title; fontSize: 16; color: ghText; maxLines: 1 }
+          gap: 0
+          Text { text: str.title; style: title; color: ghText; maxLines: 1 }
           Row {
             gap: 6
             align: center
             Text { font: mono; text: "■"; fontSize: 9; color: runningN > 0 ? ghGreen : ghMuted }
-            Text { font: mono; text: "${fmtTime(now, "HH:mm")} · ${moodText} · ${str.connected(runningN)}"; fontSize: 11; color: ghMuted; maxLines: 1 }
+            Text { text: "${fmtTime(now, "HH:mm")} · ${moodText} · ${str.connected(runningN)}"; style: small; color: ghMuted; maxLines: 1 }
           }
         }
-        Text { font: mono; text: str.battery(bat.level ?? 0); fontSize: 11; color: bat.charging == true ? ghGreen : ghMuted }
+        Text { text: str.battery(bat.level ?? 0); style: small; color: bat.charging == true ? ghGreen : ghMuted }
       }
 
       Row {
         fill: width
         gap: 4
         scroll: true
-        Box { onTap: { view = "chat"; haptic("light") }; ActionButton { label: str.chat; tone: "primary"; selected: view == "chat"; compact: true } }
-        Box { onTap: { view = "work"; haptic("light") }; ActionButton { label: str.work; tone: "primary"; selected: view == "work"; compact: true } }
-        Box { onTap: { view = "apps"; haptic("light") }; ActionButton { label: str.apps; tone: "success"; selected: view == "apps"; compact: true } }
-        Box { onTap: { view = "desktop"; haptic("light") }; ActionButton { label: str.desktop; tone: "success"; selected: view == "desktop"; compact: true } }
-        Box { onTap: { view = "agents"; haptic("light") }; ActionButton { label: str.crewTab; tone: "success"; selected: view == "agents"; compact: true } }
-        Box { onTap: { view = "settings"; haptic("light") }; ActionButton { label: str.settings; tone: "success"; selected: view == "settings"; compact: true } }
+        Box { onTap: { view = "chat"; haptic("light") }; ActionButton { text: str.chat; tone: "primary"; selected: view == "chat"; compact: true } }
+        Box { onTap: { view = "work"; haptic("light") }; ActionButton { text: str.work; tone: "primary"; selected: view == "work"; compact: true } }
+        Box { onTap: { view = "apps"; haptic("light") }; ActionButton { text: str.apps; tone: "success"; selected: view == "apps"; compact: true } }
+        Box { onTap: { view = "desktop"; haptic("light") }; ActionButton { text: str.desktop; tone: "success"; selected: view == "desktop"; compact: true } }
+        Box { onTap: { view = "agents"; haptic("light") }; ActionButton { text: str.crewTab; tone: "success"; selected: view == "agents"; compact: true } }
+        Box { onTap: { view = "settings"; haptic("light") }; ActionButton { text: str.settings; tone: "success"; selected: view == "settings"; compact: true } }
       }
 
       if view == "chat" {
         Box {
           fill: width
-          height: shortScreen ? 120 : 168
+          height: shortScreen ? 120 : 154
           background: pixelPanelAlt
           border: 2
           borderColor: pixelBorder
@@ -674,8 +685,8 @@ face "whale-workbench" {
           Column {
             padding: [10, 12]
             gap: 2
-            Text { font: mono; text: "${str.stateKicker} ${moodText}"; fontSize: 10; color: moodColor }
-            if reaction != "" { Text { font: mono; text: reaction == "tickle" ? str.tickle : str.poke; fontSize: 11; color: ghBlue } }
+            Text { text: "${str.stateKicker} ${moodText}"; style: label; color: moodColor }
+            if reaction != "" { Text { text: reaction == "tickle" ? str.tickle : str.poke; style: small; color: ghBlue } }
           }
         }
         AgentCrew { }
@@ -689,8 +700,8 @@ face "whale-workbench" {
               align: center
               gap: 6
               padding: 12
-              Text { font: mono; text: str.chatEmpty; fontSize: 13; color: ghText; align: center }
-              Text { font: mono; text: str.chatHint; fontSize: 11; color: ghMuted; align: center; maxLines: 3 }
+              Text { text: str.chatEmpty; style: body; color: ghText; align: center }
+              Text { text: str.chatHint; style: small; color: ghMuted; align: center; maxLines: 3 }
             }
           }
           for n in notes key n.text {
@@ -701,8 +712,8 @@ face "whale-workbench" {
               background: pixelPanel
               border: 1
               borderColor: pixelBorder
-              Text { font: mono; text: n.who; fontSize: 10; color: ghBlue }
-              Text { font: mono; text: n.text; fontSize: 12; color: ghText; maxLines: 4 }
+              Text { text: n.who; style: label; color: ghBlue }
+              Text { text: n.text; style: small; color: ghText; maxLines: 4 }
             }
           }
         }
@@ -724,8 +735,8 @@ face "whale-workbench" {
             Column {
               padding: [12, 12]
               gap: 2
-              Text { font: mono; text: str.stateKicker; fontSize: 9; color: ghMuted }
-              Text { font: mono; text: moodText; fontSize: 16; color: moodColor }
+              Text { text: str.stateKicker; style: label; color: ghMuted }
+              Text { text: moodText; style: title; color: moodColor }
             }
           }
           AgentCrew { }
@@ -743,13 +754,13 @@ face "whale-workbench" {
             gap: 6
             padding: [10, 12]
             background: pixelPanel
-            Text { font: mono; text: str.log; fontSize: 11; color: ghMuted }
-            if len(logRows) == 0 { Text { font: mono; text: str.logEmpty; fontSize: 12; color: ghMuted } }
+            Text { text: str.log; style: small; color: ghMuted }
+            if len(logRows) == 0 { Text { text: str.logEmpty; style: small; color: ghMuted } }
             for c in logRows key c.bin {
               Row {
                 gap: 8
                 Text { font: mono; text: "■"; fontSize: 9; color: ghGreen }
-                Text { font: mono; text: "${c.bin}  ${fixed(c.cpu, 1)}%  ${str.running}"; fontSize: 12; color: ghText; maxLines: 1 }
+                Text { text: "${c.bin}  ${fixed(c.cpu, 1)}%  ${str.running}"; style: small; color: ghText; maxLines: 1 }
               }
             }
           }
@@ -760,7 +771,7 @@ face "whale-workbench" {
           weight: 1
           fill: width
           gap: 8
-          SectionTitle { kicker: str.appsKicker; heading: str.appsTitle; detail: str.appsDetail }
+          SectionTitle { kicker: str.appsKicker; title: str.appsTitle; detail: str.appsDetail }
           Row {
             fill: width
             padding: [8, 10]
@@ -768,19 +779,19 @@ face "whale-workbench" {
             border: 1
             borderColor: pixelBorder
             Text { font: mono; text: "DEVICE"; fontSize: 9; color: ghMuted; weight: 1 }
-            Text { font: mono; text: str.deviceLine(dev.model ?? "Android", bat.level ?? 0); fontSize: 12; color: ghText }
+            Text { text: str.deviceLine(dev.model ?? "Android", bat.level ?? 0); style: small; color: ghText }
           }
           Row {
             fill: width
             gap: 6
-            Box { weight: 1; onTap: { haptic("light"); settings("wifi") }; ActionButton { label: str.wifi; tone: "primary"; compact: true } }
-            Box { weight: 1; onTap: { haptic("light"); settings("bluetooth") }; ActionButton { label: str.bluetooth; tone: "primary"; compact: true } }
+            Box { weight: 1; onTap: { haptic("light"); settings("wifi") }; ActionButton { text: str.wifi; tone: "primary"; compact: true } }
+            Box { weight: 1; onTap: { haptic("light"); settings("bluetooth") }; ActionButton { text: str.bluetooth; tone: "primary"; compact: true } }
           }
           Row {
             fill: width
             gap: 6
-            Box { weight: 1; onTap: { haptic("light"); settings("display") }; ActionButton { label: str.display; tone: "primary"; compact: true } }
-            Box { weight: 1; onTap: { haptic("light"); settings("sound") }; ActionButton { label: str.sound; tone: "primary"; compact: true } }
+            Box { weight: 1; onTap: { haptic("light"); settings("display") }; ActionButton { text: str.display; tone: "primary"; compact: true } }
+            Box { weight: 1; onTap: { haptic("light"); settings("sound") }; ActionButton { text: str.sound; tone: "primary"; compact: true } }
           }
           Row {
             fill: width
@@ -792,12 +803,12 @@ face "whale-workbench" {
             align: center
             Column {
               weight: 1
-              Text { font: mono; text: media.available == false ? str.mediaNeed : (media.title == null || media.title == "" ? str.mediaIdle : media.title); fontSize: 12; color: ghText; maxLines: 1 }
+              Text { text: media.available == false ? str.mediaNeed : (media.title == null || media.title == "" ? str.mediaIdle : media.title); style: small; color: ghText; maxLines: 1 }
               Text { font: mono; text: media.artist ?? "ANDROID MEDIA"; fontSize: 11; color: ghMuted; maxLines: 1 }
             }
-            Box { onTap: { haptic("light"); media("previous") }; ActionButton { label: "|◀"; tone: "ghost"; compact: true } }
-            Box { onTap: { haptic("light"); media("toggle") }; ActionButton { label: media.playing ? "||" : "▶"; tone: "success"; compact: true } }
-            Box { onTap: { haptic("light"); media("next") }; ActionButton { label: "▶|"; tone: "ghost"; compact: true } }
+            Box { onTap: { haptic("light"); media("previous") }; ActionButton { text: "|◀"; tone: "ghost"; compact: true } }
+            Box { onTap: { haptic("light"); media("toggle") }; ActionButton { text: media.playing ? "||" : "▶"; tone: "success"; compact: true } }
+            Box { onTap: { haptic("light"); media("next") }; ActionButton { text: "▶|"; tone: "ghost"; compact: true } }
           }
           Input { fill: width; text: appQuery; placeholder: str.appSearch; underline: false; background: pixelPanel; onChange: appQuery = value }
           Column {
@@ -805,7 +816,7 @@ face "whale-workbench" {
             fill: width
             gap: 5
             scroll: true
-            if len(appHits) == 0 { Text { font: mono; text: str.appEmpty; fontSize: 12; color: ghMuted; padding: 12; align: center } }
+            if len(appHits) == 0 { Text { text: str.appEmpty; style: small; color: ghMuted; padding: 12; align: center } }
             for a in appHits key a.key {
               Row {
                 fill: width
@@ -819,8 +830,8 @@ face "whale-workbench" {
                 Image { src: a.icon; size: 28; visible: a.icon != null }
                 Column {
                   weight: 1
-                  Text { font: mono; text: a.name; fontSize: 13; color: ghText; maxLines: 1 }
-                  Text { font: mono; text: a.package ?? "APP"; fontSize: 9; color: ghMuted; maxLines: 1 }
+                  Text { text: a.name; style: body; color: ghText; maxLines: 1 }
+                  Text { text: a.package ?? "APP"; style: label; color: ghMuted; maxLines: 1 }
                 }
                 Text { font: mono; text: "run >"; fontSize: 11; color: ghBlue }
               }
@@ -833,20 +844,20 @@ face "whale-workbench" {
           fill: width
           gap: 8
           scroll: true
-          SectionTitle { kicker: str.deskKicker; heading: str.deskTitle; detail: str.deskDetail }
+          SectionTitle { kicker: str.deskKicker; title: str.deskTitle; detail: str.deskDetail }
           Row {
             fill: width
             gap: 6
-            Box { weight: 1; onTap: { haptic("light"); terminal("", "WHALE // TERMINAL") }; ActionButton { label: str.term; tone: "success" } }
-            Box { weight: 1; onTap: { haptic("light"); terminal(monitor == "btop" ? "btop" : "top", "WHALE // SYSTEM") }; ActionButton { label: str.monitor; tone: "primary" } }
+            Box { weight: 1; onTap: { haptic("light"); terminal("", "WHALE // TERMINAL") }; ActionButton { text: str.term; tone: "success" } }
+            Box { weight: 1; onTap: { haptic("light"); terminal(monitor == "btop" ? "btop" : "top", "WHALE // SYSTEM") }; ActionButton { text: str.monitor; tone: "primary" } }
           }
           Row {
             fill: width
             gap: 6
-            Box { weight: 1; onTap: { haptic("light"); run("omarchy-files ~") }; ActionButton { label: str.files } }
-            Box { weight: 1; onTap: { haptic("light"); run("omarchy-files ~/Documents") }; ActionButton { label: str.docs } }
+            Box { weight: 1; onTap: { haptic("light"); run("omarchy-files ~") }; ActionButton { text: str.files } }
+            Box { weight: 1; onTap: { haptic("light"); run("omarchy-files ~/Documents") }; ActionButton { text: str.docs } }
           }
-          Box { onTap: { haptic("light"); launcher("style") }; ActionButton { label: str.style } }
+          Box { onTap: { haptic("light"); launcher("style") }; ActionButton { text: str.style } }
           Column {
             fill: width
             gap: 7
@@ -855,11 +866,11 @@ face "whale-workbench" {
             border: 1
             borderColor: pixelBorder
             Text { font: mono; text: "$ exec --terminal"; fontSize: 11; color: ghGreen }
-            Text { font: mono; text: str.customCmd; fontSize: 13; color: ghText }
+            Text { text: str.customCmd; style: body; color: ghText }
             Input { fill: width; text: desktopCommand; placeholder: str.cmdHint; underline: false; background: #0D1117; onChange: desktopCommand = value }
             Box {
               onTap: { if trim(desktopCommand) != "" { terminal("${sh(trim(desktopCommand))}", "WHALE // COMMAND"); haptic("light") } }
-              ActionButton { label: str.runTerm; tone: "success"; disabled: trim(desktopCommand) == "" }
+              ActionButton { text: str.runTerm; tone: "success"; disabled: trim(desktopCommand) == "" }
             }
           }
         }
@@ -869,7 +880,7 @@ face "whale-workbench" {
           fill: width
           gap: 8
           scroll: true
-          SectionTitle { kicker: str.crewKicker2; heading: str.crewTitle; detail: str.crewDetail }
+          SectionTitle { kicker: str.crewKicker2; title: str.crewTitle; detail: str.crewDetail }
           AgentCrew { }
           Column {
             fill: width
@@ -883,14 +894,14 @@ face "whale-workbench" {
               Text { font: mono; text: str.budget; fontSize: 10; color: ghGreen; weight: 1 }
               Text { font: mono; text: str.coresMem(sys.cpu.cores ?? "?", memoryTotal); fontSize: 9; color: ghMuted }
             }
-            Text { font: mono; text: str.recommend(recommendedAgents); fontSize: 12; color: ghText }
+            Text { text: str.recommend(recommendedAgents); style: small; color: ghText }
             Row {
               fill: width
               align: center
-              Text { font: mono; text: modes.saver ? str.saverHint : str.budgetHint; fontSize: 11; color: modes.saver ? yellow : ghMuted; weight: 1 }
+              Text { text: modes.saver ? str.saverHint : str.budgetHint; style: small; color: modes.saver ? yellow : ghMuted; weight: 1 }
               Text { font: mono; text: str.adopt(recommendedAgents); fontSize: 11; color: ghBlue; onTap: { crewActive = "${recommendedAgents}"; haptic("light") } }
             }
-            if num(crewActive) > recommendedAgents { Text { font: mono; text: str.overBudget; fontSize: 11; color: yellow; maxLines: 2 } }
+            if num(crewActive) > recommendedAgents { Text { text: str.overBudget; style: small; color: yellow; maxLines: 2 } }
           }
           Row {
             fill: width
@@ -901,12 +912,12 @@ face "whale-workbench" {
             borderColor: pixelBorder
             Column {
               weight: 1
-              Text { font: mono; text: str.maxDepth; fontSize: 11; color: ghMuted }
+              Text { text: str.maxDepth; style: small; color: ghMuted }
               Input { text: crewDepth; onChange: crewDepth = trim(value) }
             }
             Column {
               weight: 1
-              Text { font: mono; text: str.maxActive; fontSize: 11; color: ghMuted }
+              Text { text: str.maxActive; style: small; color: ghMuted }
               Input { text: crewActive; onChange: crewActive = trim(value) }
             }
           }
@@ -914,16 +925,16 @@ face "whale-workbench" {
             fill: width
             padding: [8, 10]
             background: pixelPanel
-            Text { font: mono; text: str.restrict; fontSize: 12; color: ghText; weight: 1 }
+            Text { text: str.restrict; style: small; color: ghText; weight: 1 }
             Text { font: mono; text: crewRestrict ? str.on : str.off; fontSize: 12; color: crewRestrict ? ghGreen : ghMuted; onTap: crewRestrict = !crewRestrict }
           }
-          Box { onTap: { notice = str.savedCrew; haptic("light") }; ActionButton { label: str.saveCrew; tone: "success" } }
+          Box { onTap: { notice = str.savedCrew; haptic("light") }; ActionButton { text: str.saveCrew; tone: "success" } }
           Box {
             onTap: {
               if agent == null { notice = str.pickFirst; launcher("agents") }
               else { ask(str.dispatchPrompt, agent.bin); notice = str.sent(agent.bin); haptic("light") }
             }
-            ActionButton { label: str.dispatch; tone: "primary" }
+            ActionButton { text: str.dispatch; tone: "primary" }
           }
           Text { font: mono; text: str.children; fontSize: 10; color: ghMuted }
           for c in crew key c.bin {
@@ -939,13 +950,13 @@ face "whale-workbench" {
               Image { src: c.icon; size: 28; visible: c.icon != null }
               Column {
                 weight: 1
-                Text { font: mono; text: c.name; fontSize: 13; color: ghText; maxLines: 1 }
-                Text { font: mono; text: "${c.role} · ${c.running ? str.running : str.idle}"; fontSize: 10; color: c.running ? ghGreen : ghMuted }
+                Text { text: c.name; style: body; color: ghText; maxLines: 1 }
+                Text { text: "${c.role} · ${c.running ? str.running : str.idle}"; style: label; color: c.running ? ghGreen : ghMuted }
               }
-              Text { font: mono; text: str.open; fontSize: 11; color: ghBlue; onTap: open(c.key) }
+              Text { text: str.open; style: small; color: ghBlue; onTap: open(c.key) }
             }
           }
-          if notice != "" { Text { font: mono; text: notice; fontSize: 11; color: ghGreen; maxLines: 2 } }
+          if notice != "" { Text { text: notice; style: small; color: ghGreen; maxLines: 2 } }
         }
       } else {
         Column {
@@ -953,13 +964,13 @@ face "whale-workbench" {
           fill: width
           gap: 8
           scroll: true
-          SectionTitle { kicker: str.setKicker; heading: str.setTitle; detail: str.setDetail }
+          SectionTitle { kicker: str.setKicker; title: str.setTitle; detail: str.setDetail }
           Row {
             fill: width
             gap: 6
-            Box { weight: 1; onTap: { settingsTab = "runtime"; haptic("light") }; ActionButton { label: str.tabRuntime; tone: "primary"; selected: settingsTab == "runtime"; compact: true } }
-            Box { weight: 1; onTap: { settingsTab = "api"; haptic("light") }; ActionButton { label: str.tabApi; tone: "success"; selected: settingsTab == "api"; compact: true } }
-            Box { weight: 1; onTap: { settingsTab = "advanced"; haptic("light") }; ActionButton { label: str.tabAdvanced; tone: "success"; selected: settingsTab == "advanced"; compact: true } }
+            Box { weight: 1; onTap: { settingsTab = "runtime"; haptic("light") }; ActionButton { text: str.tabRuntime; tone: "primary"; selected: settingsTab == "runtime"; compact: true } }
+            Box { weight: 1; onTap: { settingsTab = "api"; haptic("light") }; ActionButton { text: str.tabApi; tone: "success"; selected: settingsTab == "api"; compact: true } }
+            Box { weight: 1; onTap: { settingsTab = "advanced"; haptic("light") }; ActionButton { text: str.tabAdvanced; tone: "success"; selected: settingsTab == "advanced"; compact: true } }
           }
           if settingsTab == "runtime" {
             Column {
@@ -974,11 +985,11 @@ face "whale-workbench" {
                 Text { font: mono; text: str.runtimeHead; fontSize: 10; color: ghCyan; weight: 1 }
                 Text { font: mono; text: "${len(crew)} CLI"; fontSize: 9; color: ghGreen }
               }
-              Text { font: mono; text: str.runtimeHint; fontSize: 12; color: ghText; maxLines: 3 }
-              Box { onTap: { haptic("light"); refresh() }; ActionButton { label: str.redetect; tone: "primary"; compact: true } }
+              Text { text: str.runtimeHint; style: small; color: ghText; maxLines: 3 }
+              Box { onTap: { haptic("light"); refresh() }; ActionButton { text: str.redetect; tone: "primary"; compact: true } }
             }
             Input { fill: width; text: backendQuery; placeholder: str.searchBackend; underline: false; background: pixelPanel; onChange: backendQuery = value }
-            if len(backends) == 0 { Text { font: mono; text: str.noBackend; fontSize: 12; color: ghMuted; padding: 8 } }
+            if len(backends) == 0 { Text { text: str.noBackend; style: small; color: ghMuted; padding: 8 } }
             for c in backends key c.bin {
               Column {
                 fill: width
@@ -994,15 +1005,15 @@ face "whale-workbench" {
                   Image { src: c.icon; size: 28; visible: c.icon != null }
                   Column {
                     weight: 1
-                    Text { font: mono; text: c.name; fontSize: 13; color: ghText; maxLines: 1 }
-                    Text { font: mono; text: "${c.bin} · ${c.running ? str.running : str.idle}"; fontSize: 10; color: c.running ? ghGreen : ghMuted }
+                    Text { text: c.name; style: body; color: ghText; maxLines: 1 }
+                    Text { font: mono; text: "${c.bin} · ${c.running ? str.running : str.idle}"; fontSize: 9; color: c.running ? ghGreen : ghMuted }
                   }
                 }
                 Row {
                   fill: width
                   gap: 6
-                  Box { weight: 1; onTap: { pick = c.bin; view = "chat"; haptic("light") }; ActionButton { label: str.chat; tone: "success"; compact: true } }
-                  Box { weight: 1; onTap: { open(c.key); haptic("light") }; ActionButton { label: str.open; tone: "primary"; compact: true } }
+                  Box { weight: 1; onTap: { pick = c.bin; view = "chat"; haptic("light") }; ActionButton { text: str.chat; tone: "success"; compact: true } }
+                  Box { weight: 1; onTap: { open(c.key); haptic("light") }; ActionButton { text: str.open; tone: "primary"; compact: true } }
                 }
               }
             }
@@ -1015,11 +1026,11 @@ face "whale-workbench" {
               border: 1
               borderColor: pixelBorder
               Text { font: mono; text: str.advPath; fontSize: 11; color: ghCyan }
-              Text { font: mono; text: str.advTitle; fontSize: 14; color: ghText }
-              Text { font: mono; text: str.advDetail; fontSize: 12; color: ghMuted; maxLines: 4 }
-              Box { onTap: { haptic("light"); launcher("agents") }; ActionButton { label: str.openAgents; tone: "primary" } }
-              Box { onTap: { haptic("light"); launcher("style") }; ActionButton { label: str.openStyle } }
-              Box { onTap: { haptic("light"); run("omarchy-files ~") }; ActionButton { label: str.openHome } }
+              Text { text: str.advTitle; style: body; color: ghText }
+              Text { text: str.advDetail; style: small; color: ghMuted; maxLines: 4 }
+              Box { onTap: { haptic("light"); launcher("agents") }; ActionButton { text: str.openAgents; tone: "primary" } }
+              Box { onTap: { haptic("light"); launcher("style") }; ActionButton { text: str.openStyle } }
+              Box { onTap: { haptic("light"); run("omarchy-files ~") }; ActionButton { text: str.openHome } }
             }
           } else {
             Text { font: mono; text: str.apiHead; fontSize: 10; color: ghMuted }
@@ -1044,8 +1055,8 @@ face "whale-workbench" {
                 }
                 Column {
                   weight: 1
-                  Text { font: mono; text: p.displayName; fontSize: 13; color: ghText; maxLines: 1 }
-                  Text { font: mono; text: "${p.route} · ${p.model}"; fontSize: 10; color: ghMuted; maxLines: 1 }
+                  Text { text: p.displayName; style: body; color: ghText; maxLines: 1 }
+                  Text { font: mono; text: "${p.route} · ${p.model}"; fontSize: 9; color: ghMuted; maxLines: 1 }
                 }
                 Text { font: mono; text: str.keyMark; fontSize: 9; color: ghMuted }
                 Text { font: mono; text: str.edit; fontSize: 10; color: ghBlue }
@@ -1065,8 +1076,8 @@ face "whale-workbench" {
               Row {
                 fill: width
                 align: center
-                Text { font: mono; text: str.protocol; fontSize: 12; color: ghMuted; weight: 1 }
-                Text { font: mono; text: providerApi; fontSize: 11; color: ghCyan; onTap: providerApi = providerApi == "openai-completions" ? "openai-responses" : providerApi == "openai-responses" ? "anthropic-messages" : "openai-completions" }
+                Text { text: str.protocol; style: small; color: ghMuted; weight: 1 }
+                Text { font: mono; text: providerApi; fontSize: 10; color: ghCyan; onTap: providerApi = providerApi == "openai-completions" ? "openai-responses" : providerApi == "openai-responses" ? "anthropic-messages" : "openai-completions" }
               }
               Text { font: mono; text: "02 // MODEL"; fontSize: 10; color: ghBlue }
               Input { fill: width; text: providerModel; placeholder: str.modelPh; onChange: providerModel = trim(value) }
@@ -1086,11 +1097,11 @@ face "whale-workbench" {
                   }
                   haptic("light")
                 }
-                ActionButton { label: str.saveProvider; tone: "success" }
+                ActionButton { text: str.saveProvider; tone: "success" }
               }
               Text { font: mono; text: "03 // API KEY"; fontSize: 10; color: ghBlue }
-              Text { font: mono; text: str.keyNote; fontSize: 12; color: ghMuted; maxLines: 3 }
-              if notice != "" { Text { font: mono; text: notice; fontSize: 11; color: ghGreen; maxLines: 2 } }
+              Text { text: str.keyNote; style: small; color: ghMuted; maxLines: 3 }
+              if notice != "" { Text { text: notice; style: small; color: ghGreen; maxLines: 2 } }
             }
           }
         }
